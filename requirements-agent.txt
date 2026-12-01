@@ -2,16 +2,15 @@
 # Each line is one Jaeger repo at one commit. The framework comes first: the others ask for it by version only.
 jaeger-os @ git+https://github.com/JenkinsRobotics/JaegerOS.git@949edcd828e998ca912d4933f6e8666632140130
 # The model runs inside the agent: llama-cpp-python is one of jaeger-agent's own dependencies. No model server.
-jaeger-agent @ git+https://github.com/JenkinsRobotics/jaeger-module-agent.git@a40e62a7c026cdbadbda998fff1dc160db484fec
+jaeger-agent[desktop] @ git+https://github.com/JenkinsRobotics/jaeger-module-agent.git@87ddfc7c7d3a47270bb4ed224b5a40bf0db5a81c
 # Voice and hearing are the Jaeger modules, opened by the agent itself through their slots (its voice loop for a body: jaeger_agent/body/loop.py).
 jaeger-kokoro-tts @ git+https://github.com/JenkinsRobotics/jaeger-module-kokoro.git@29e30082e3ae6adfb5b4014b2ae7bac8299c4dd5
 jaeger-whisper-stt @ git+https://github.com/JenkinsRobotics/jaeger-module-whisper.git@a46e903058549d24cc85c0d80d5dd551a6eb962c
 # The body: the animation module fills the `animation` slot. The agent opens a character's bundle through it (the JP01 stand-in; Mochi does the same).
-jaeger-animation @ git+https://github.com/JenkinsRobotics/jaeger-module-animation.git@701402720bac6590c97736bd1f4cabf2d44a5743
+jaeger-animation @ git+https://github.com/JenkinsRobotics/jaeger-module-animation.git@18bdd1a39e40e554d997b1d9f6db8899f05b696f
 scipy>=1.11
 soundfile>=0.12
 onnxruntime>=1.17
 # The app (./run.sh) is Jaeger Agent's launcher and screen. A live look is drawn in a hidden Chromium on the GPU
 # (run.sh installs the browser), and the app's window is pywebview.
 playwright==1.62.0
-pywebview>=5

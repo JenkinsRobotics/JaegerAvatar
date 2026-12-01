@@ -1,3 +1,18 @@
+# Agent desktop dependency update — December 1, 2026
+
+`requirements-agent.txt` pins Agent dev `87ddfc7`: the shared launcher includes
+the clean popup chat, saved conversations/history, inline model/voice/tool
+controls and modular macOS icons/control center. Its `desktop` extra supplies
+pywebview and psutil, including the dependency needed for system readings.
+Animation is pinned to `18bdd1a`, which fixes asset connection resets during
+renderer startup. This updates supported dependencies; Avatar has no copied
+chat engine or new conversation implementation.
+
+Agent verification: 806 Python tests, 21 UI tests and eight real-server browser
+flows passed. Its native Mac popup was opened and visually inspected. Avatar's
+site check passed; these dependency pins do not claim a fresh full Avatar install
+or change the pack workshop/Studio consolidation status below.
+
 # The Packs space — December 2, 2026
 
 **Implemented and run today**
