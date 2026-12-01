@@ -1,4 +1,43 @@
-# Current status — November 26, 2026
+# Current status — November 30, 2026
+
+- **Mochi is un-archived** (Jonathan, November 30): it is the hardware-robot
+  template and where packs are tested on real hardware. The November 26
+  "archived" line below is superseded. This app stays where packs are made and
+  remains a standalone app that runs them; no other app depends on it running.
+- **Pack loader in the engine.** `jaeger_avatar/packs.py` now also lives in
+  `jaeger-module-animation` (`jaeger_animation/avatar/packs.py`, dev worktree,
+  uncommitted), with `looks()` and `open_look()`: the engine reads a pack folder
+  directly and its clip players draw all 48 `character/v1` looks from it (tested
+  against this repo's `avatars/`). Two copies of `packs.py` exist until this
+  app can import the module; a fix in one is made in the other.
+- **Mochi ships the packs**: `Mochi/avatars/` is a copy of `avatars/` made by
+  `Mochi/dev/tools/sync_avatars.py`, locked by hash. Edit packs here, then sync.
+- **Renderers in the engine.** 34 renderer files from `app/web/` (the six
+  `render-*.js`, `rig.js`, `kin/`, three.js and the rest) are copied byte for
+  byte into `jaeger_animation/avatar/web/`, which is their home now.
+  `python3 scripts/check_engine_copy.py` fails when a copy here differs; a
+  renderer change is made in the engine and copied back.
+- **Any look, one stream, from the engine.** `open_body(pack=<folder>,
+  representation=, width=, height=, fps=)` draws a look into one channel: clip
+  looks by the adapters, live looks by a new host page (`avatar/web/host/`,
+  eight small modules) in a hidden Chromium on the GPU. Seen today on an M1
+  Max: Vita (VRM and KIN), Maya, JP01, TARS and Mochi's LED face at 256 x 256,
+  Vita at 64 x 64, and a viewer page showing 128 x 128 at 29 fps. The state
+  the page follows is the engine controller's (`avatar-state/v1`): emotion,
+  reaction, act, gaze, and the mouth as one opening.
+- **Mochi wears any pack, and has virtual players** (its new-shell app):
+  `./run.sh --avatar vita/nori_demo` gave Vita, from her pack, the real agent
+  (gemma-4-E4B, Kokoro, Whisper): one typed line answered in character, the
+  mouth moving and the feeling set by the agent. Its Outputs page opens up to
+  four looks on streams of their own, with pop-out windows.
+- **Not built:** this app's page still uses its own driver in `app.js`, not
+  the engine's host. The mouth has no vowel shapes through the engine. The 2
+  screen looks are not played alone. No audio stream. WebGL, not WebGPU.
+  Design: `Mochi/dev/docs/20261130_hardware_template_design.md`.
+
+---
+
+# Status as of November 26, 2026
 
 Release 0.2.0, on master. Verified today, in the running app unless noted:
 
