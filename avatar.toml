@@ -1,0 +1,31 @@
+# Jaeger Avatar's settings for the app it runs (Jaeger Agent's launcher and screen, as a robot's app does). What the
+# Settings page changes is kept in .jaeger-avatar/settings.json and laid over these. The pack workshop
+# (./run.sh --studio) does not read this file.
+
+[config.player]
+# The avatar worn at start: "<pack>" or "<pack>/<look>" from avatars/. This app has no pinned bundle, so one is named.
+avatar = "vita/nori_demo"
+
+[config.stream]
+# The avatar's video stream: its size and rate. Smaller is less to draw and move.
+width = 512
+height = 512
+fps = 30
+# What draws a 3D look: "webgpu" (used where the machine has it, WebGL otherwise) or "webgl".
+gpu = "webgpu"
+
+[config.players]
+# Virtual players open at once (the Outputs page). Each live look is a hidden browser on the GPU.
+most = 4
+
+[config.panel]
+# This app drives no hardware. The panel table is what a virtual panel on the Outputs page is drawn as, so a look
+# can be judged at a robot's size (JP01's face is 64 x 64) without a robot.
+width = 64
+height = 64
+fps = 30
+brightness = 1.0
+gamma = 1.0
+order = "RGB"
+rotate = 0
+flip = false

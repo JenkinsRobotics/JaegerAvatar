@@ -1,3 +1,35 @@
+# Jaeger Avatar runs on Jaeger Agent — December 1, 2026
+
+**Implemented and run today**
+
+- `./run.sh` starts Jaeger Agent's launcher and shared screen
+  (`jaeger_agent.body.launcher --project <this repository> --state-dir .jaeger-avatar`),
+  as Mochi does. The avatar is any look in `avatars/` (`avatar.toml`:
+  `[config.player] avatar`, default `vita/nori_demo`; `--avatar` overrides).
+  Run once with the real agent (gemma-4-E4B, Kokoro, Whisper), sound off,
+  microphone off, no window, one typed line: Vita answered in character.
+- `./run.sh --studio` starts the Studio as before. Run once on a spare port
+  with scripted replies: the page answered and listed 57 packs and 112 looks.
+- `.agent-venv` here now has Jaeger Agent and the animation module from their
+  `dev` worktrees, and Playwright 1.62.0 for the hidden browser that draws
+  live looks. `requirements-agent.txt` pins Jaeger Agent `7633a7a` and
+  jaeger-animation `c21ddd0` for a fresh install; that fresh install was not tried.
+
+**Not done**
+
+- The Studio (the pack workshop) still has its own conversation, agent host,
+  rig driver (`app/web/app.js`) and copies of the renderers. They duplicate
+  what Jaeger Agent and the animation module now provide. Removing them and
+  leaving only the pack tools (library, pack assets, compare, data flow, demo
+  packs, style lab, validation and export) is the next step.
+- The pack tools are not pages of the shared screen yet: they are reached by
+  starting the Studio.
+- The app's window was not opened in this check, and no fresh checkout was installed.
+- `scripts/check_engine_copy.py` reports `kin/renderer.js` as differing: the
+  engine's draws with WebGPU, this copy with WebGL.
+
+---
+
 # Jaeger mascot variants — December 1, 2026
 
 Jaeger's canonical pack now includes **Jaeger 2D**, **Jaeger 3D**, and

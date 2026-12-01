@@ -72,3 +72,6 @@ node_modules/
 app/evidence/
 # Kept local: over GitHub's 100 MB limit, private, or other checkouts (2026-11-26)
 /.jaeger_agent_omni/memory/state.db
+
+# The app's own state (settings changed in the app, the agent's workspace and log)
+.jaeger-avatar/

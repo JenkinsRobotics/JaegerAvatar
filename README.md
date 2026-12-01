@@ -11,14 +11,30 @@ the prepared Singer A performance.
 ## Run
 
 ```sh
-./run.sh
+./run.sh                 # the app: Jaeger Agent in an avatar from avatars/
+./run.sh --studio        # the pack workshop: the Studio pages below
 ```
 
-Open **http://127.0.0.1:8790/**. `./run.sh --scripted` needs no conversational
-model; `--port 8790` selects the local port. On a fresh checkout, the launcher
+**The app** (since December 1, 2026) is Jaeger Agent's own launcher and screen,
+pointed at this repository: the same thing a robot such as Mochi runs, without
+the robot. Home (the avatar, her state, chat), Outputs (virtual players and a
+virtual panel), Perform, Avatar library, Assets, Editors, System and Settings
+come from Jaeger Agent. This repository supplies the packs (`avatars/`) and
+its settings (`avatar.toml`). `./run.sh --avatar PACK[/LOOK]` picks the avatar;
+`--help` lists the rest. Checked December 1 with the real agent: Vita, from her
+pack, answered one typed line. The window itself was not opened in that check.
+
+**The pack workshop** is what this application has that a robot does not: the
+Studio pages for making, comparing and checking avatar packs, described in the
+rest of this page. It still carries its own conversation and agent host from
+before the app moved to Jaeger Agent; those are now a second copy and are due
+to be removed from it, leaving the pack tools.
+
+`./run.sh --studio` opens **http://127.0.0.1:8790/**. `--studio --scripted` needs no conversational
+model; `--studio --port 8790` selects the local port. On a fresh checkout, the launcher
 creates `.venv` and installs `requirements-app.txt`, then creates `.agent-venv`
 (Python 3.11 or 3.12) and installs the agent with its voice and hearing from
-`requirements-agent.txt`. Neural voice/hearing models are downloaded on first
+`requirements-agent.txt`, and the Chromium that draws live looks for the app. Neural voice/hearing models are downloaded on first
 use. The language model is one file you download once:
 
 ```sh

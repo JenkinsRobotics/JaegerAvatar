@@ -1,4 +1,4 @@
-"""A fresh checkout: ./run.sh installs the app and the agent, and the app says why when only scripted replies answer."""
+"""A fresh checkout: ./run.sh installs what it needs and starts the app or, with --studio, the pack workshop, which says why when only scripted replies answer."""
 import os
 import re
 import shutil
@@ -18,11 +18,17 @@ if [ -n "${FAIL:-}" ]; then case "$*" in *"$FAIL"*) exit 1;; esac; fi
 '''
 
 
+AGENT = ['python3.12 -m venv .agent-venv', 'python -m pip install -r requirements-agent.txt', 'python -m playwright install chromium']
+STUDIO = ['python3 -m venv .venv', 'python -m pip install -r requirements-app.txt']
+
+
 class RunScriptTest(unittest.TestCase):
-    def run_sh(self, *args, pythons=('python3', 'python3.12'), fail='', again=False):
-        """Run run.sh in an empty folder with stub Pythons; returns (what was called, stderr, the folder)."""
+    """./run.sh is the app (Jaeger Agent's launcher on this repository); ./run.sh --studio is the pack workshop."""
+
+    def run_sh(self, *args, pythons=('python3', 'python3.12'), fail='', again=False, ok=True):
+        """Run run.sh in an empty folder with stub Pythons; returns (what was called, stderr)."""
         if not again:
-            self.dir = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.dir, True)
+            self.dir = Path(tempfile.mkdtemp()).resolve(); self.addCleanup(shutil.rmtree, self.dir, True)
             shutil.copy(ROOT / 'run.sh', self.dir)
             (self.dir / 'bin').mkdir()
             for name in pythons:
@@ -30,45 +36,60 @@ class RunScriptTest(unittest.TestCase):
         log = self.dir / 'log'; log.unlink(missing_ok=True)
         done = subprocess.run(['/bin/sh', str(self.dir / 'run.sh'), *args], capture_output=True, text=True,
                               env={'PATH': f'{self.dir}/bin:/bin:/usr/bin', 'LOG': str(log), 'FAIL': fail})
-        self.assertEqual(done.returncode, 0, done.stderr)
-        return log.read_text().splitlines(), done.stderr
+        (self.assertEqual if ok else self.assertNotEqual)(done.returncode, 0, done.stderr)
+        return (log.read_text().splitlines() if log.exists() else []), done.stderr
 
-    def test_a_fresh_checkout_gets_the_app_and_the_agent_then_starts(self):
-        calls, _ = self.run_sh('--port', '1')
-        self.assertEqual(calls, ['python3 -m venv .venv', 'python -m pip install -r requirements-app.txt',
-                                 'python3.12 -m venv .agent-venv', 'python -m pip install -r requirements-agent.txt',
-                                 'python -m jaeger_avatar --port 1'])
+    def launcher(self, *more):
+        return ' '.join(['python -m jaeger_agent.body.launcher --project', str(self.dir), '--state-dir .jaeger-avatar', *more])
+
+    # the app
+    def test_a_fresh_checkout_gets_the_agent_and_its_browser_then_starts_the_app(self):
+        calls, _ = self.run_sh('--avatar', 'vita')
+        self.assertEqual(calls, AGENT + [self.launcher('--avatar vita')])
 
     def test_a_second_run_installs_nothing(self):
         self.run_sh()
-        self.assertEqual(self.run_sh(again=True)[0], ['python -m jaeger_avatar'])
+        self.assertEqual(self.run_sh(again=True)[0], [self.launcher()])
 
     def test_python_3_11_serves_when_3_12_is_absent(self):
         self.assertIn('python3.11 -m venv .agent-venv', self.run_sh(pythons=('python3', 'python3.11'))[0])
 
-    def test_scripted_asks_for_no_agent(self):
-        self.assertNotIn('.agent-venv', ' '.join(self.run_sh('--scripted')[0]))
-
-    def test_without_a_python_the_agent_can_use_the_app_still_starts_and_says_so(self):
-        calls, err = self.run_sh(pythons=('python3',))
-        self.assertEqual(calls[-1], 'python -m jaeger_avatar')
-        self.assertNotIn('.agent-venv', ' '.join(calls))
+    def test_without_a_python_the_agent_can_use_the_app_does_not_start_and_says_why(self):
+        calls, err = self.run_sh(pythons=('python3',), ok=False)
+        self.assertEqual(calls, [])
         self.assertIn('Python 3.11 or 3.12', err)
 
-    def test_an_agent_install_that_fails_is_tried_again_next_run(self):
-        calls, err = self.run_sh(fail='requirements-agent.txt')
-        self.assertEqual(calls[-1], 'python -m jaeger_avatar')
+    def test_an_agent_install_that_fails_stops_the_app_and_is_tried_again_next_run(self):
+        calls, err = self.run_sh(fail='requirements-agent.txt', ok=False)
+        self.assertNotIn('launcher', ' '.join(calls))
         self.assertFalse((self.dir / '.agent-venv').exists())
-        self.assertIn('scripted', err)
+        self.assertIn('tries again', err)
         self.assertIn('python3.12 -m venv .agent-venv', self.run_sh(again=True)[0])
 
-    def test_an_app_install_that_fails_stops_and_is_tried_again_next_run(self):
-        self.dir = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.dir, True)
-        shutil.copy(ROOT / 'run.sh', self.dir); (self.dir / 'bin').mkdir()
-        (self.dir / 'bin/python3').write_text(STUB); (self.dir / 'bin/python3').chmod(0o755)
-        done = subprocess.run(['/bin/sh', str(self.dir / 'run.sh')], capture_output=True, text=True,
-                              env={'PATH': f'{self.dir}/bin:/bin:/usr/bin', 'LOG': str(self.dir / 'log'), 'FAIL': 'requirements-app.txt'})
-        self.assertNotEqual(done.returncode, 0)
+    # the pack workshop
+    def test_studio_on_a_fresh_checkout_gets_its_own_environment_and_the_agent_then_starts(self):
+        calls, _ = self.run_sh('--studio', '--port', '1')
+        self.assertEqual(calls, STUDIO + AGENT + ['python -m jaeger_avatar --port 1'])
+
+    def test_studio_scripted_asks_for_no_agent(self):
+        calls, _ = self.run_sh('--studio', '--scripted')
+        self.assertEqual(calls, STUDIO + ['python -m jaeger_avatar --scripted'])
+
+    def test_studio_without_a_python_the_agent_can_use_still_starts_and_says_so(self):
+        calls, err = self.run_sh('--studio', pythons=('python3',))
+        self.assertEqual(calls[-1], 'python -m jaeger_avatar')
+        self.assertNotIn('.agent-venv', ' '.join(calls))
+        self.assertIn('Python 3.11 or 3.12', err); self.assertIn('Scripted replies only', err)
+
+    def test_studio_with_an_agent_install_that_fails_still_starts_and_tries_again_next_run(self):
+        calls, err = self.run_sh('--studio', fail='requirements-agent.txt')
+        self.assertEqual(calls[-1], 'python -m jaeger_avatar')
+        self.assertFalse((self.dir / '.agent-venv').exists())
+        self.assertIn('Scripted replies only', err)
+        self.assertIn('python3.12 -m venv .agent-venv', self.run_sh('--studio', again=True)[0])
+
+    def test_a_studio_install_that_fails_stops_and_is_tried_again_next_run(self):
+        self.run_sh('--studio', pythons=('python3',), fail='requirements-app.txt', ok=False)
         self.assertFalse((self.dir / '.venv').exists())
 
 
