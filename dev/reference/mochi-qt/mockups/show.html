@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show, Stage and Scripts - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .show-top {grid-template-columns:3fr 2fr;}
+  .output {min-height:380px;background:var(--bg);}
+  .output-frame {--r:.5625;width:min(100%,calc(360px*var(--r)));aspect-ratio:9/16;background:#000;border:1px solid var(--line);display:grid;place-items:center;}
+  .tl {display:grid;grid-template-columns:132px 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);user-select:none;}
+  .tl-head,.tl-corner {background:var(--panel);border-bottom:1px solid var(--line);padding:2px 8px;font-size:11.5px;line-height:15px;white-space:nowrap;overflow:hidden;}
+  .tl-corner,.tl-ruler {height:26px;}
+  .tl-head,.tl-lane {height:34px;}
+  .tl-head small {display:block;color:var(--aether-color-text-faint);}
+  .tl-lanes {position:relative;cursor:ew-resize;touch-action:none;}
+  .tl-ruler {position:relative;background:var(--panel);border-bottom:1px solid var(--line);}
+  .tl-ruler span {position:absolute;top:0;bottom:0;padding:1px 0 0 3px;border-left:1px solid var(--line);font-size:10.5px;color:var(--dim);}
+  .tl-lane {position:relative;border-bottom:1px solid var(--line);}
+  .tl .clip {position:absolute;top:3px;bottom:4px;padding:0 5px;border:1px solid var(--bg);border-radius:3px;background:var(--kind);color:var(--bg);font-size:11px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+  .tl .clip:hover {background:var(--kind);border-color:var(--ink);}
+  .tl .clip[aria-pressed=true] {outline:2px solid var(--ink);outline-offset:-1px;}
+  .tl .dead .clip {background:repeating-linear-gradient(135deg,var(--kind) 0 3px,transparent 3px 7px);color:var(--ink);}
+  .tl-playhead {position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--hot);pointer-events:none;}
+  .tl-playhead::before {content:"";position:absolute;left:-4px;top:0;border:5px solid transparent;border-top:9px solid var(--hot);border-bottom:0;}
+  .stage {grid-template-columns:250px 1fr 300px;}
+  .board {display:grid;grid-template-columns:repeat(3,34px);gap:4px;}
+  .board button {width:34px;height:34px;padding:0;}
+  .scripts {grid-template-columns:2fr 3fr;}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html" aria-current="page">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Show, Stage and Scripts</h1>
+<p class="lede note">Three tabs of the old Qt window. Show played a multi-track timeline on a clock and exported it as an MP4. Stage drove one character by hand. Scripts listed every written performance with one Run button.</p>
+
+<div class="tabs" data-tabs role="tablist">
+  <button data-show="tab-show" aria-selected="true">Show</button>
+  <button data-show="tab-stage">Stage</button>
+  <button data-show="tab-scripts">Scripts</button>
+</div>
+
+<section class="win" id="tab-show">
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Show</span></div>
+  <div class="win-body">
+    <div class="split show-top">
+      <div class="col">
+        <div class="row"><span class="tag">Output</span>
+          <select class="push" id="aspect" aria-label="Delivery aspect">
+            <option value="9/16">9:16 vertical</option><option value="1/1">1:1 square</option><option value="16/9">16:9 landscape</option><option value="4/5">4:5 portrait</option>
+          </select></div>
+        <div class="screen output"><div class="output-frame" id="frame"><div class="eyes pixel"><i></i><i></i></div></div><span class="sample">Stand-in picture, not a render</span></div>
+      </div>
+      <div class="col">
+        <span class="tag">Cue</span>
+        <pre class="log grow" id="inspector" data-placeholder="click a clip in the timeline."></pre>
+        <pre class="log grow" data-placeholder="what the transport is doing."></pre>
+      </div>
+    </div>
+    <div class="row">
+      <select aria-label="Open a show"><option>two cues</option><option>secret</option><option>visitor  (shared)</option></select>
+      <button title="to start">&#x23EE;&#xFE0E;</button><button title="play">&#x25B6;&#xFE0E;</button><button title="pause">&#x23F8;&#xFE0E;</button><button title="stop">&#x23F9;&#xFE0E;</button>
+      <button data-toggle aria-pressed="false">loop</button>
+      <button title="alt-drag the timeline to set a loop region">clear range</button>
+      <label>pre-roll <input type="number" min="0" max="10" value="0" aria-label="pre-roll seconds"></label>
+      <button title="synthesise every written line to a file, once">render dialogue</button>
+      <button title="render this show to an MP4 at the delivery aspect">export</button>
+      <button>fit</button>
+      <span class="mono push" id="clock">0:04.320 / 0:09.000   idle</span>
+    </div>
+    <div class="tl" id="timeline" data-duration="9000">
+      <div>
+        <div class="tl-corner"></div>
+        <div class="tl-head">eyes (a cue)<small>script</small></div>
+        <div class="tl-head">voice (events)<small>speech</small></div>
+        <div class="tl-head">punctuation (a sec<small>script</small></div>
+        <div class="tl-head bad">&#x26A0;&#xFE0E; head<small>motion</small></div>
+      </div>
+      <div class="tl-lanes" id="lanes">
+        <div class="tl-ruler"><span style="left:0">0s</span><span style="left:11.11%">1s</span><span style="left:22.22%">2s</span><span style="left:33.33%">3s</span><span style="left:44.44%">4s</span><span style="left:55.56%">5s</span><span style="left:66.67%">6s</span><span style="left:77.78%">7s</span><span style="left:88.89%">8s</span></div>
+        <div class="tl-lane k-script"><button class="clip" style="left:0;width:71.11%" data-track="eyes (a cue)" data-kind="script" data-target="bitmap_man" data-at="0" data-for="6400" data-payload="script  characters/bitmap man/mscripts/glance_about.mscript">wander</button></div>
+        <div class="tl-lane k-speech"><button class="clip" style="left:8.89%;width:28.89%" data-track="voice (events)" data-kind="speech" data-target="bitmap_man" data-at="800" data-for="2600" data-payload="text    I can look around and talk at the same time.">I can look around and talk at the same time.</button><button class="clip" style="left:46.67%;width:30%" data-track="voice (events)" data-kind="speech" data-target="bitmap_man" data-at="4200" data-for="2700" data-payload="text    The eyes are a separate cue on their own track.">The eyes are a separate cue on their own track.</button></div>
+        <div class="tl-lane k-script"><button class="clip" style="left:77.78%;width:16.67%" data-track="punctuation (a second cue)" data-kind="script" data-target="bitmap_man" data-at="7000" data-for="1500" data-payload="script  characters/bitmap man/mscripts/blink.mscript">grin at the end</button></div>
+        <div class="tl-lane k-motion dead"><button class="clip" style="left:33.33%;width:22.22%" data-track="head" data-kind="motion" data-target="bitmap_man" data-at="3000" data-for="2000" data-payload="path    1,2">nod</button></div>
+        <div class="tl-playhead" id="playhead" style="left:48%"></div>
+      </div>
+    </div>
+    <p class="status">bitmap_two_cues - 4 tracks, 5 cues, 9.0s &nbsp; <span class="bad">&#x26A0;&#xFE0E; 1 track(s) play nowhere</span></p>
+  </div>
+</section>
+
+<section class="win" id="tab-stage" hidden>
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Stage</span></div>
+  <div class="win-body">
+    <div class="split stage">
+      <div class="col">
+        <label class="col">character <select><option>bitmap man</option><option>Eric</option><option>glados</option><option>mochi</option></select></label>
+        <fieldset class="group"><legend>Performances  (mscript)</legend>
+          <button class="wide">&#x25B6;&#xFE0E; idle &nbsp;&#x27F3;</button><button class="wide">&#x25B6;&#xFE0E; improv &nbsp;&#x27F3;</button><button class="wide" title="Waits for you to answer.">&#x25B6;&#xFE0E; knock knock</button><button class="wide">&#x25B6;&#xFE0E; show</button></fieldset>
+        <fieldset class="group"><legend>Scenes  (timeline, from the pack)</legend>
+          <button class="wide">&#x25B6;&#xFE0E; secret</button><button class="wide">&#x25B6;&#xFE0E; two cues</button></fieldset>
+        <fieldset class="group"><legend>Game  (no script at all)</legend>
+          <select title="who chooses the move"><option>random</option><option>heuristic</option><option>minimax</option><option>neural</option><option selected>hybrid</option></select>
+          <select title="who takes the other seat"><option>- you -</option><option>vs random</option><option>vs heuristic</option><option>vs minimax</option><option>vs neural</option><option>vs hybrid</option></select>
+          <select title="how hard to play. let lets you win."><option>win</option><option>even</option><option>let</option></select>
+          <button class="wide">&#x25B6;&#xFE0E; tic-tac-toe</button>
+          <div class="board"><button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>&nbsp;</button></div></fieldset>
+        <fieldset class="group"><legend>Expressions</legend>
+          <button class="wide">neutral</button><button class="wide">happy</button><button class="wide">closed</button><button class="wide">look_down</button><button class="wide">sad</button><button class="wide">look_up</button></fieldset>
+        <button>&#x25A0; Stop</button>
+      </div>
+      <div class="col">
+        <div class="screen grow" style="min-height:380px">press a scene</div>
+        <p class="status">idle</p>
+        <div class="row"><input class="grow" type="text" aria-label="A line to the mind"><button>Say</button></div>
+      </div>
+      <pre class="log" data-placeholder="every step a scene runs, in order.
+
+A scene that says `listen ...` is waiting for YOU - answer it in the box, or out loud if the mic is on."></pre>
+    </div>
+  </div>
+</section>
+
+<section class="win" id="tab-scripts" hidden>
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Scripts</span></div>
+  <div class="win-body">
+    <div class="row"><span>Scripts for Bitmap Man</span>
+      <label class="push"><input type="checkbox">engine demos</label><button>Refresh</button><button disabled>&#x25A0; Stop</button></div>
+    <div class="split scripts">
+      <ul class="list" data-pick style="min-height:280px"><li aria-selected="true">idle</li><li>improv</li><li>knock knock</li><li>show</li></ul>
+      <div class="col">
+        <p class="status">Bitmap Man - idle. Looks around and blinks, forever.<br><br>8 steps<br>idle.mscript  (character)</p>
+        <button>&#x25B6;&#xFE0E;  Run</button>
+        <pre class="log grow" data-placeholder="what the script is doing appears here."></pre>
+      </div>
+    </div>
+    <p class="status">&nbsp;</p>
+  </div>
+</section>
+
+<p class="foot">Sample content: the Show timeline is the pack file <span class="mono">characters/bitmap man/scenes/two_cues.json</span> with clip lengths made up for the picture, plus one added "head" motion track to show how a track that plays nowhere was drawn hatched with a warning. You can drag in the timeline to move the playhead, click a clip to see its cue, and change the delivery aspect. The transport, render and export buttons do nothing here.</p>
+</main>
+<script src="./reference.js"></script>
+<script src="./show.js"></script>
+</body>
+</html>

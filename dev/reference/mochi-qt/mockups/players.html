@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Players and displays - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .desk {position:relative;display:grid;place-items:center;min-height:440px;border-radius:10px;border:1px dashed var(--line);}
+  .tv {position:relative;width:520px;max-width:100%;aspect-ratio:1000/640;border:14px solid var(--aether-color-bg-inset);border-radius:34px;background:var(--panel2);display:grid;grid-template-columns:1fr 92px;gap:12px;padding:14px;}
+  .tv::before,.tv::after {content:"";position:absolute;top:calc(100% + 14px);width:18px;height:26px;background:var(--aether-color-bg-inset);border-radius:0 0 6px 6px;}
+  .tv::before {left:60px;} .tv::after {right:60px;}
+  .tv .screen {min-height:0;border-radius:26px;border:6px solid var(--bg);}
+  .tv-controls {display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:8px;}
+  .tv-controls .knob {width:46px;height:46px;border-radius:50%;border:5px solid var(--line);background:var(--dim);}
+  .tv-controls .slot {width:70px;height:10px;border-radius:5px;background:var(--bg);}
+  .menu {position:absolute;right:24px;top:24px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:4px;display:flex;flex-direction:column;min-width:170px;}
+  .menu span {padding:5px 10px;border-radius:6px;}
+  .menu span:hover {background:var(--aether-color-bg-row-hover);}
+  .led {background:#000;min-height:420px;}
+  .frameless {border-radius:10px;}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html" aria-current="page">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Players and displays</h1>
+<p class="lede note">Separate windows that showed the character outside the main window. The popup player put the live face inside a picture of a television that floated on the desktop. The virtual LED display showed the raw frame with its size and frame rate. The media player opened an image, GIF or video file in a frameless window.</p>
+
+<div class="tabs" data-tabs role="tablist">
+  <button data-show="tab-popup" aria-selected="true">Popup player</button>
+  <button data-show="tab-settings">Popup Player Settings</button>
+  <button data-show="tab-led">Virtual LED display</button>
+  <button data-show="tab-media">Media player</button>
+</div>
+
+<section id="tab-popup">
+  <div class="desk" style="margin-top:14px">
+    <div class="tv"><div class="screen"><div class="eyes pixel"><i></i><i></i></div></div>
+      <div class="tv-controls"><div class="knob"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div></div>
+    <div class="menu" aria-label="Right-click menu"><span>Player settings&hellip;</span><span>Hide player</span></div>
+  </div>
+  <p class="foot">The popup had no window frame or title bar: only the skin picture, with the live frames drawn in the rectangle the skin declared as its screen. Left-drag anywhere moved it, right-click opened the menu shown at the top right, and Escape or Q hid it. A skin was a folder holding one <span class="mono">skin.yaml</span> (id, name, image, <span class="mono">screen_bbox</span>, defaults). The one shipped skin was "TV 1", a retro television. The television here is a plain outline drawn in CSS, not that image, and the face is a stand-in.</p>
+</section>
+
+<section class="win narrow" id="tab-settings" hidden style="max-width:500px">
+  <div class="win-title">Popup Player Settings</div>
+  <div class="win-body">
+    <div class="form">
+      <label>Skin</label><select><option>No skin (plain canvas)</option><option selected>TV 1</option></select>
+      <label>Plain canvas</label><div class="row"><input type="number" min="64" max="4096" value="512" aria-label="Canvas width"><span>&times;</span><input type="number" min="64" max="4096" value="512" aria-label="Canvas height"></div>
+      <label>Scale</label><input type="number" min="0.1" max="4" step="0.05" value="0.75">
+      <label>Opacity</label><input type="number" min="0.1" max="1" step="0.05" value="1.00">
+      <label>Frame fit</label><select><option>fill</option><option>contain</option></select>
+      <span></span><label><input type="checkbox" checked>Stay above other windows</label>
+      <span></span><label><input type="checkbox" checked>Drag anywhere to move</label>
+      <span></span><label><input type="checkbox" checked>Nearest-neighbor frame scaling</label>
+    </div>
+    <div class="screen" style="min-height:150px">Preview of the chosen skin image</div>
+    <div class="row"><button>Open Player</button><button class="push">Apply</button><button>Save</button><button>Close</button></div>
+  </div>
+</section>
+
+<section class="win narrow" id="tab-led" hidden style="max-width:540px">
+  <div class="win-title">Mochi Virtual Display</div>
+  <div class="win-body" style="padding:0;gap:0">
+    <div class="screen led" style="border:0;border-radius:0">waiting for /act/display/frame</div>
+    <div class="row" style="padding:4px 8px"><span>-- &times; --</span><span class="push">FPS: --</span></div>
+  </div>
+</section>
+
+<section class="win narrow frameless" id="tab-media" hidden style="max-width:520px">
+  <div class="win-body">
+    <div class="row"><button>Open&hellip;</button><button class="push" title="hide">&times;</button></div>
+    <div class="screen" style="min-height:340px;border:0">Pick an image, GIF, or video</div>
+  </div>
+</section>
+
+<p class="foot">The settings dialog shows the saved defaults from the Qt tool (skin tv1, 512 by 512 canvas, scale 0.75, opacity 1.0). The virtual display and the media player are shown as they opened, before any frame or file. Once frames arrived the display's bottom row read like "72 &times; 32  zoom 2&times;" and "FPS: 30.0". Only the tabs on this page respond.</p>
+</main>
+<script src="./reference.js"></script>
+</body>
+</html>

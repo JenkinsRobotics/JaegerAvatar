@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice and hearing - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .meter {height:14px;border:1px solid var(--line);border-radius:7px;background:var(--bg);overflow:hidden;}
+  .meter i {display:block;width:0;height:100%;background:var(--accent);}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html" aria-current="page">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Voice and hearing</h1>
+<p class="lede note">Two tabs of the old Qt window, plus the settings behind the Chat tab's voice-mode choice. Voice switched the speech node on, picked a Kokoro voice and let you type a line to hear it. Hearing switched the speech-to-text node on, picked its pipeline and showed a microphone level meter and the transcripts.</p>
+
+<div class="tabs" data-tabs role="tablist">
+  <button data-show="tab-voice" aria-selected="true">Voice</button>
+  <button data-show="tab-hearing">Hearing</button>
+  <button data-show="tab-modes">Voice modes</button>
+</div>
+
+<section class="win medium" id="tab-voice">
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Voice</span></div>
+  <div class="win-body">
+    <div class="row">
+      <label title="start and stop the TTS node (jaeger_kokoro_tts). Warming Kokoro is about 8s, which is why it is not on by default."><input type="checkbox">Voice</label>
+      <label>&nbsp; voice <input list="voices" value="af_heart" style="width:150px"></label>
+      <datalist id="voices"><option>af_heart</option><option>af_nicole</option><option>am_adam</option><option>bf_emma</option><option>bf_sophie</option><option>bm_george</option><option>bm_oliver</option><option>jf_hana</option><option>ff_claire</option></datalist>
+      <span class="status grow">american &middot; female, calm neutral</span>
+    </div>
+    <div class="row"><input class="grow" type="text" placeholder="type something and press enter - publishes /act/speech/say"><button>Speak</button><button title="barge-in: drops audio already queued at the device">Stop</button></div>
+    <pre class="log" style="min-height:260px" data-placeholder="nothing yet.
+
+If no TTS module is installed this stays empty - the topic exists, nobody is listening. `python3 main.py --nodes` says which modules the app actually found."></pre>
+    <p class="status">speaker: idle</p>
+  </div>
+</section>
+
+<section class="win medium" id="tab-hearing" hidden>
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Hearing</span></div>
+  <div class="win-body">
+    <div class="row">
+      <label title="start and stop the STT node (jaeger_whisper_stt). The microphone is opened only while this is on."><input type="checkbox">Ears</label>
+      <label>&nbsp; engine <select><option>vad_segment</option><option selected>two_pass</option><option>continuous</option><option>phrase_word</option><option>window</option><option>local_agreement</option></select></label>
+      <span class="status grow">dual whisper - fast base.en gates accurate medium.en</span>
+    </div>
+    <span>microphone</span>
+    <div class="meter" role="img" aria-label="Microphone level meter, empty"><i></i></div>
+    <p class="status">mic: off - tick Ears (two_pass is what will start)</p>
+    <pre class="log" style="min-height:240px" data-placeholder="nothing heard yet.
+
+A moving meter with no transcripts means the microphone is fine and the STT is not running. A still meter means stop debugging the STT - check `python3 main.py --nodes` for the audio driver."></pre>
+  </div>
+</section>
+
+<section class="win medium" id="tab-modes" hidden>
+  <div class="win-title">core/voice_modes.py<span class="push">settings, not a window</span></div>
+  <div class="win-body">
+    <p class="status">The Chat tab offered these two whole voice pipelines as one choice. That picker lived in the Chat tab, whose source is not part of this reference, so only the settings each mode applied are listed.</p>
+    <div class="table-wrap"><table class="grid">
+      <thead><tr><th>Setting</th><th>assistant</th><th>chat</th></tr></thead>
+      <tbody>
+        <tr><td>what</td><td>half duplex - wake phrase, mic paused while speaking</td><td>full duplex - no wake phrase, barge-in, needs an echo canceller</td></tr>
+        <tr><td>pause_mic_while_speaking</td><td>true</td><td>false</td></tr>
+        <tr><td>reopen_after_s</td><td>1.0</td><td>0.0</td></tr>
+        <tr><td>stt_mode</td><td>two_pass</td><td>two_pass</td></tr>
+        <tr><td>fast / accurate model</td><td>base.en / medium.en</td><td>base.en / medium.en</td></tr>
+        <tr><td>require_wake_word</td><td>true ("ok mochi", "hey mochi" and near spellings)</td><td>false</td></tr>
+        <tr><td>followup_window_s</td><td>10.0</td><td>not set</td></tr>
+        <tr><td>barge_in</td><td>false</td><td>true</td></tr>
+        <tr><td>self_speech_filter</td><td>true, threshold 0.75</td><td>true, threshold 0.75</td></tr>
+        <tr><td>max_speech_ms</td><td>8000</td><td>12000</td></tr>
+        <tr><td>audio_io aec</td><td>false</td><td>true (needs speexdsp)</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<p class="foot">Both tabs are shown switched off, which is how they opened. This page does not open a microphone or play sound. The voice ids are from the Kokoro module's curated list and the engine names are the six pipelines in the Whisper module's registry, both as installed on November 30, 2026; the Qt tabs read those lists from the modules at run time. With the voice on, the log showed each line asked for, the "spoken" acknowledgement with its duration, and the chunk count and peak amplitude once the queue drained.</p>
+</main>
+<script src="./reference.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion-script graph - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .editor {grid-template-columns:4fr 1.7fr 2fr;}
+  .canvas {position:relative;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 90px 16px 24px;min-height:420px;overflow:auto;}
+  .chain {display:flex;flex-direction:column;gap:18px;width:260px;margin:0;padding:0;list-style:none;}
+  .node {position:relative;height:60px;padding:6px 10px 6px 16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;}
+  .node::before {content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:3px;background:var(--kind);}
+  .node:not(:last-child)::after {content:"";position:absolute;left:50%;top:100%;height:18px;border-left:2px solid var(--line);}
+  .node b {display:block;font-size:14px;line-height:22px;}
+  .node span {color:var(--dim);}
+  .node[aria-selected=true] {border:2px solid var(--kind);padding:5px 9px 5px 15px;}
+  .jump {position:absolute;left:284px;width:48px;border:2px solid var(--warm);border-left:0;border-radius:0 24px 24px 0;pointer-events:none;}
+  .jump::before {content:"";position:absolute;left:-2px;top:-7px;border:6px solid transparent;border-right:9px solid var(--warm);border-left:0;}
+  .jump span {position:absolute;left:56px;top:50%;translate:0 -50%;color:var(--warm);font-size:11px;white-space:nowrap;}
+  .text-view {min-height:420px;}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html" aria-current="page">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Motion-script graph</h1>
+<p class="lede note">The MScript Editor tab had two views of one document. Text showed the lines of the script's Main section. Nodes drew the same lines as a chain of boxes, one per step, with each jump drawn as a loop on the right back to its label.</p>
+
+<section class="win">
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: MScript Editor</span></div>
+  <div class="win-body">
+    <div class="row">
+      <button>New Motion&hellip;</button><button>Open&hellip;</button><button>Save</button><button>Save As&hellip;</button><button>Play</button><button>Stop</button>
+      <label>&nbsp; Character motion <select><option>blink</option><option>glance about</option><option selected>idle</option><option>improv</option><option>knock knock</option><option>looking around</option><option>secret</option><option>show</option></select></label>
+      <div class="tabs push" data-tabs><button data-show="view-text">Text</button><button data-show="view-nodes" aria-selected="true">Nodes</button></div>
+    </div>
+    <div class="split editor">
+      <fieldset class="group"><legend>Main</legend>
+        <pre class="code text-view" id="view-text" hidden>LBL[1:loop]
+FACE EXPR[neutral]  D[1.6]
+FACE EXPR[look_up]  D[1.2]
+FACE EXPR[neutral]  D[0.8]
+FACE EXPR[look_down] D[1.2]
+FACE EXPR[closed]   D[0.25]
+FACE EXPR[neutral]  D[2.0]
+JMP LBL[1]</pre>
+        <div class="col" id="view-nodes">
+          <div class="row">Add <select aria-label="Command to add"><option>MATH</option><option>BITMAP</option><option>SPRITE</option><option>MEDIA</option><option>IMAGE</option><option>GIF</option><option>VIDEO</option><option>MSCRIPT</option><option>FACE</option><option>MOVE</option><option>SAY</option><option>LISTEN</option><option>ASK</option><option>WAIT</option><option>LBL</option><option>JMP</option></select>
+            <button title="add step">+</button><button title="move up">&#x25B2;</button><button title="move down">&#x25BC;</button><button title="delete step">&#x2715;</button></div>
+          <div class="canvas">
+            <ol class="chain mono" data-pick id="chain">
+              <li class="node k-flow" data-args="LBL=1:loop"><b>LBL[1:loop]</b><span>-</span></li>
+              <li class="node k-animation" data-args="EXPR=neutral;D=1.6"><b>FACE</b><span>EXPR[neutral]  D[1.6]</span></li>
+              <li class="node k-animation" data-args="EXPR=look_up;D=1.2" aria-selected="true"><b>FACE</b><span>EXPR[look_up]  D[1.2]</span></li>
+              <li class="node k-animation" data-args="EXPR=neutral;D=0.8"><b>FACE</b><span>EXPR[neutral]  D[0.8]</span></li>
+              <li class="node k-animation" data-args="EXPR=look_down;D=1.2"><b>FACE</b><span>EXPR[look_down]  D[1.2]</span></li>
+              <li class="node k-animation" data-args="EXPR=closed;D=0.25"><b>FACE</b><span>EXPR[closed]  D[0.25]</span></li>
+              <li class="node k-animation" data-args="EXPR=neutral;D=2.0"><b>FACE</b><span>EXPR[neutral]  D[2.0]</span></li>
+              <li class="node k-light" data-args="LBL=1"><b>JMP</b><span>LBL[1]</span></li>
+            </ol>
+            <div class="jump" style="top:46px;height:548px"><span>back to LBL[1]</span></div>
+          </div>
+          <fieldset class="group"><legend>Step</legend><div class="form" id="step-form"></div></fieldset>
+        </div>
+      </fieldset>
+      <fieldset class="group"><legend>Resources</legend>
+        <ul class="list grow mono" data-pick><li>K[1]: characters/bitmap man/assets/faces/neutral_blink.json</li></ul>
+        <div class="row"><button>Add&hellip;</button><button>Edit&hellip;</button><button>Remove</button></div>
+      </fieldset>
+      <fieldset class="group"><legend>Live preview</legend>
+        <div class="screen grow" style="min-height:220px">Play a motion to preview it</div>
+        <p class="status">&nbsp;</p>
+      </fieldset>
+    </div>
+    <p class="status">characters/bitmap man/mscripts/idle.mscript</p>
+  </div>
+</section>
+
+<p class="foot">Sample content: the real <span class="mono">idle.mscript</span> from the Bitmap Man pack. Click a box to select it and see its arguments in the Step form, or switch between Text and Nodes. The Add list holds the sixteen commands the graph knew. Editing, reordering, saving and playing do nothing here. In the Qt tool, dragging a box up or down reordered the script.</p>
+</main>
+<script src="./reference.js"></script>
+<script>
+// Fill the Step form from the selected box. Display only: the fields are not written back.
+const chain = document.getElementById('chain');
+const form = document.getElementById('step-form');
+function describe(node) {
+  form.replaceChildren();
+  node.dataset.args.split(';').forEach((pair) => {
+    const [key, value] = pair.split('=');
+    const label = document.createElement('label');
+    label.textContent = key;
+    const field = document.createElement('input');
+    field.value = value;
+    field.placeholder = 'unset';
+    field.setAttribute('aria-label', key);
+    form.append(label, field);
+  });
+}
+chain.addEventListener('picked', (event) => describe(event.detail));
+describe(chain.querySelector('[aria-selected=true]'));
+</script>
+</body>
+</html>

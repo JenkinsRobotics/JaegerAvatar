@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-tac-toe pane - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .avatar {grid-template-columns:1fr 360px;}
+  .big-board {display:grid;grid-template-columns:repeat(3,58px);gap:4px;justify-content:center;}
+  .big-board button {width:58px;height:58px;padding:0;font-size:24px;font-weight:600;}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html" aria-current="page">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Tic-tac-toe pane</h1>
+<p class="lede note">The avatar window had a pull-out side panel with a strip of panes along the top. Chat was one pane; this game was the second. You played O against the character, which changed its face after each move and said one short line about the game.</p>
+
+<section class="win medium" style="max-width:900px">
+  <div class="win-title">Mochi<span class="push">avatar window, side panel open</span></div>
+  <div class="win-body">
+    <div class="split avatar">
+      <div class="screen" style="min-height:360px"><div class="eyes pixel"><i></i><i></i></div><span class="sample">Stand-in picture, not a render</span></div>
+      <div class="col">
+        <div class="tabs" data-tabs role="tablist"><button data-show="pane-chat">chat</button><button data-show="pane-game" aria-selected="true">tic-tac-toe</button></div>
+        <div class="col" id="pane-chat" hidden><p class="status">The chat pane is not one of the tools kept in this reference, so it is not drawn here.</p></div>
+        <div class="col" id="pane-game">
+          <div class="row"><label for="intent">plays to</label>
+            <select id="intent" class="grow" title="how hard it plays. let means it can decide to lose to you - the rules stay exact either way."><option>win</option><option>even</option><option>let</option></select>
+            <button>New game</button></div>
+          <div class="big-board" aria-label="Sample position">
+            <button disabled>X</button><button disabled>&nbsp;</button><button disabled>O</button>
+            <button disabled>&nbsp;</button><button disabled>X</button><button disabled>&nbsp;</button>
+            <button disabled>&nbsp;</button><button disabled>&nbsp;</button><button disabled>O</button>
+          </div>
+          <p class="status">your move - you are O.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="foot">The board shows a made-up position so the pane has something on it. It does not play: no squares can be clicked and New game does nothing. Before a game started the Qt pane showed nine empty disabled squares and the line "press New game." When a game ended the line became "it wins.", "you win." or "a draw." The Stage tab had a second copy of this board with strategy pickers; see <a href="./show.html">Show and stage</a>.</p>
+</main>
+<script src="./reference.js"></script>
+</body>
+</html>

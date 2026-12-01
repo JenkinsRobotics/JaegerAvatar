@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera preview - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html" aria-current="page">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Camera preview</h1>
+<p class="lede note">The Vision tab. Ticking Eyes started the camera node and showed what the webcam saw, with a running frame count so you could tell a dead camera from a broken preview. Capture saved the frame on screen as a still image.</p>
+
+<section class="win medium">
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Vision</span></div>
+  <div class="win-body">
+    <div class="row">
+      <label title="start and stop the camera node. The webcam is opened only while this is on."><input type="checkbox">Eyes</label>
+      <label>&nbsp; device <input type="number" min="0" max="15" value="0" title="which camera. 0 is the built-in one; a plugged-in webcam is usually 1."></label>
+      <button title="save the frame on screen as a still">Capture</button>
+      <span class="status push">eyes off</span>
+    </div>
+    <div class="screen" style="min-height:360px">eyes off</div>
+    <pre class="log" style="min-height:120px" data-placeholder="nothing seen yet.
+
+A moving frame count with a black preview means the camera is fine and the decode is not. No frames at all means the device index is wrong, or macOS never granted camera permission - that prompt only appears the first time something opens it."></pre>
+  </div>
+</section>
+
+<p class="foot">Shown in its off state, which is how the tab opened. This page does not ask for or open any camera. With the eyes on, the black area showed the live picture and the status on the right read "eyes: live, N frames", or "eyes: STOPPED - N frames, then nothing" when frames stopped arriving. The log listed switches, device changes and each capture with its file path under <span class="mono">assets/captures/</span>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite editor - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .sprite {grid-template-columns:250px 1fr 290px;}
+  .atlas {position:relative;width:384px;height:384px;margin:auto;background:repeating-conic-gradient(var(--panel) 0 25%,var(--bg) 0 50%) 0 0/32px 32px;border:1px solid var(--line);}
+  .atlas .cell {position:absolute;width:128px;height:128px;display:grid;place-items:center;}
+  .atlas .rect {position:absolute;border:2px solid var(--aether-color-part);pointer-events:none;}
+  .atlas .rect.on {border-color:var(--warm);}
+  .atlas-wrap {background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px;overflow:auto;min-height:440px;display:grid;}
+  .mini {width:160px;height:160px;min-height:0;margin:0 auto;}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html" aria-current="page">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Sprite editor</h1>
+<p class="lede note">You opened a sprite-sheet image, drew or typed rectangles over the cells you wanted, and arranged those cells and delays into a short animation. Saving wrote a sprite motion script made of SPRITE and WAIT lines.</p>
+
+<section class="win">
+  <div class="win-title">Mochi - Emotes<span class="push">tab: Characters, Asset Editor, Sprite Editor</span></div>
+  <div class="win-body">
+    <div class="row"><button>Open Script&hellip;</button><button>Open Image&hellip;</button><button>Save</button><button>Save As&hellip;</button>
+      <label>&nbsp; Character asset <select><option>primary</option><option>transition_love</option><option>transition_shocked</option></select></label></div>
+    <div class="split sprite">
+      <div class="col">
+        <fieldset class="group"><legend>New sprite</legend>
+          <div class="form"><label>Width</label><input type="number" value="64" min="1" max="10000" aria-label="Width"><label>Height</label><input type="number" value="64" min="1" max="10000" aria-label="Height"></div>
+          <button>Create</button></fieldset>
+        <ul class="list grow mono" data-pick><li>Sprite 0: [0, 0, 128, 128]</li><li aria-selected="true">Sprite 1: [128, 0, 128, 128]</li><li>Sprite 2: [256, 0, 128, 128]</li><li>Sprite 3: [0, 128, 128, 128]</li></ul>
+        <div class="row"><button class="grow">Duplicate</button><button class="grow">Delete</button></div>
+        <fieldset class="group"><legend>Selected rectangle</legend>
+          <div class="form"><label>X</label><input type="number" value="128" aria-label="X"><label>Y</label><input type="number" value="0" aria-label="Y"><label>Width</label><input type="number" value="128" aria-label="Rectangle width"><label>Height</label><input type="number" value="128" aria-label="Rectangle height"></div></fieldset>
+      </div>
+      <fieldset class="group"><legend>Atlas</legend>
+        <div class="atlas-wrap"><div class="atlas">
+          <div class="cell" style="left:0;top:0"><div class="eyes"><i></i><i></i></div></div>
+          <div class="cell" style="left:128px;top:0"><div class="eyes" style="aspect-ratio:9/2"><i></i><i></i></div></div>
+          <div class="cell" style="left:256px;top:0"><div class="eyes" style="aspect-ratio:9/6"><i></i><i></i></div></div>
+          <div class="cell" style="left:0;top:128px"><div class="eyes" style="aspect-ratio:9/1"><i></i><i></i></div></div>
+          <div class="cell" style="left:128px;top:128px"><div class="eyes" style="aspect-ratio:9/3"><i></i><i></i></div></div>
+          <div class="rect" style="left:0;top:0;width:128px;height:128px"></div>
+          <div class="rect on" style="left:128px;top:0;width:128px;height:128px"></div>
+          <div class="rect" style="left:256px;top:0;width:128px;height:128px"></div>
+          <div class="rect" style="left:0;top:128px;width:128px;height:128px"></div>
+        </div></div>
+      </fieldset>
+      <div class="col">
+        <fieldset class="group"><legend>Preview</legend>
+          <div class="screen mini"><div class="eyes" style="aspect-ratio:9/2"><i></i><i></i></div></div>
+          <button>Play</button></fieldset>
+        <ul class="list grow mono" data-pick><li>0: SHOW Sprite 0</li><li>1: DELAY 0.5s</li><li>2: SHOW Sprite 1</li><li>3: DELAY 0.25s</li><li>4: SHOW Sprite 3</li><li>5: DELAY 0.5s</li></ul>
+        <div class="row"><button>Add sprite</button><input type="number" value="0.50" step="0.01" min="0.01" max="3600" aria-label="Delay in seconds"><button>Add delay</button></div>
+        <div class="row"><button class="grow">Remove</button><button class="grow">Up</button><button class="grow">Down</button></div>
+      </div>
+    </div>
+    <p class="status">Open an image or sprite MScript</p>
+  </div>
+</section>
+
+<p class="foot">Sample content: the asset names are the Emotes pack's three sprite sheets. The sheet picture is a stand-in drawn in CSS; the rectangles, the sprite list and the timeline rows are made up to show the layout. In the Qt tool, rectangles on the atlas were blue, the selected one yellow, and you could drag a rectangle to move it. Lists highlight when clicked; nothing else responds.</p>
+</main>
+<script src="./reference.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules and nodes - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .nodes {display:grid;grid-template-columns:auto 1fr repeat(5,auto);gap:6px 14px;align-items:center;}
+  .nodes .note-row {grid-column:1/-1;}
+  .nodes button {min-width:84px;}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html" aria-current="page">Modules and nodes</a>
+</nav>
+<h1>Modules and nodes</h1>
+<p class="lede note">Two tabs of the old Qt window. Modules listed which installed package filled each capability slot (animation, mind, speech-to-text, text-to-speech). Runtime listed every running node with a switch and a restart button, let you send a raw display command, and showed the animation engine's live numbers.</p>
+
+<div class="tabs" data-tabs role="tablist">
+  <button data-show="tab-modules" aria-selected="true">Modules</button>
+  <button data-show="tab-runtime">Runtime</button>
+</div>
+
+<section class="win" id="tab-modules">
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Modules</span></div>
+  <div class="win-body">
+    <div class="row"><span>Concrete imported providers selected by JaegerOS module discovery</span><button class="push">Refresh discovery</button></div>
+    <div class="table-wrap"><table class="grid">
+      <thead><tr><th>Slot</th><th>Imported provider</th><th>Module</th><th>Version</th><th>State</th><th>Source</th></tr></thead>
+      <tbody data-pick>
+        <tr aria-selected="true"><td>animation</td><td><b>jaeger_animation</b></td><td></td><td></td><td class="good">running</td><td></td></tr>
+        <tr><td>mind</td><td><b>jaeger_agent</b></td><td></td><td></td><td class="good">running</td><td></td></tr>
+        <tr><td>stt</td><td><b>jaeger_whisper_stt</b></td><td></td><td></td><td class="good">stopped</td><td></td></tr>
+        <tr><td>tts</td><td><b>jaeger_kokoro_tts</b></td><td></td><td></td><td class="good">stopped</td><td></td></tr>
+      </tbody></table></div>
+    <fieldset class="group"><legend>Selected module details</legend>
+      <pre class="log" style="min-height:210px">name:
+ecosystem id:
+type: module
+implementation:
+provider: jaeger_animation
+declared module:
+slot: animation
+kind:
+version:
+state: running
+factory:
+source:
+
+consumes:
+produces:
+tools:</pre></fieldset>
+    <p class="status">4 selected slot providers; 4 discovered modules</p>
+  </div>
+</section>
+
+<section class="win" id="tab-runtime" hidden>
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Runtime</span></div>
+  <div class="win-body">
+    <fieldset class="group"><legend>Nodes</legend>
+      <div class="nodes">
+        <span class="dim">Node</span><span class="dim">Backend</span><span class="dim">State</span><span class="dim">Uptime</span><span class="dim">Restarts</span><span></span><span></span>
+        <span>animation</span><span>thread</span><span class="mono">running</span><span class="mono">-</span><span class="mono">0</span><button>Turn off</button><button>Restart</button>
+        <span>audio_io</span><span>thread</span><span class="mono">stopped</span><span class="mono">-</span><span class="mono">0</span><button>Turn on</button><button>Restart</button>
+        <span>tts</span><span>thread</span><span class="mono">stopped</span><span class="mono">-</span><span class="mono">0</span><button>Turn on</button><button>Restart</button>
+        <span>stt</span><span>thread</span><span class="mono">stopped</span><span class="mono">-</span><span class="mono">0</span><button>Turn on</button><button>Restart</button>
+        <span>vision</span><span>thread</span><span class="mono">stopped</span><span class="mono">-</span><span class="mono">0</span><button>Turn on</button><button>Restart</button>
+        <span>mind</span><span>thread</span><span class="mono">running</span><span class="mono">-</span><span class="mono">0</span><button>Turn off</button><button>Restart</button>
+        <span class="status note-row">Starting a node opens its device or loads its model, so a switch can take seconds. A node stopped here stays stopped.</span>
+      </div></fieldset>
+    <fieldset class="group"><legend>Manual display command</legend>
+      <div class="form">
+        <label>Adapter</label><select><option>auto</option><option>image</option><option>bitmap</option><option>sprite</option><option>gif</option><option>video</option><option>math</option><option>mscript</option></select>
+        <label>Asset</label><div class="row"><input class="grow" type="text" placeholder="asset path"><button>Browse&hellip;</button></div>
+        <label>Media</label><div class="row"><span>Fit</span><select><option>contain</option><option>cover</option><option>fill</option></select><label><input type="checkbox" checked>Loop</label><span>Speed</span><input type="number" min="0.01" max="16" step="0.01" value="1.00" aria-label="Speed multiplier"></div>
+        <label>Extra params (JSON)</label><pre class="code" style="min-height:60px">{}</pre>
+      </div>
+      <div class="row"><button>Performance monitor&hellip;</button><button class="push">Play command</button><button>Stop / reset</button></div></fieldset>
+    <fieldset class="group"><legend>Animation engine</legend>
+      <div class="form"><span>State</span><span>-</span><span>Adapter</span><span>-</span><span>Asset</span><span>-</span><span>Render size</span><span>-</span><span>FPS actual / target</span><span>-</span><span>Frames emitted / dropped</span><span>-</span><span>Mean decode</span><span>-</span><span>Queue depth</span><span>-</span><span>Last reason</span><span>-</span></div></fieldset>
+    <p class="status">Commands use the same /act/display/play path as character preview.</p>
+  </div>
+</section>
+
+<p class="foot">Sample content: the four slots and their provider packages, and the six node ids with the "thread" backend, are from Mochi's manifest (jaeger.toml) on the day the Qt app was removed. The module name, version, source path, consumes, produces and tools came from JaegerOS module discovery at run time and are not written down anywhere in the Qt source, so those cells are left empty instead of invented. The node states are examples; uptime and the engine numbers are left as dashes, which is what the Qt tab showed before any reading arrived. Tabs and table rows respond; nothing else does.</p>
+</main>
+<script src="./reference.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Characters and cast - Mochi Qt reference</title>
+<link rel="stylesheet" href="./reference.css">
+<style>
+  .yaml {min-height:400px;}
+  .roster {display:grid;grid-template-columns:repeat(auto-fill,244px);gap:12px;}
+  .roster-card {position:relative;width:244px;height:316px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:12px 14px 14px;}
+  .roster-card.active {border:2px solid var(--accent);}
+  .roster-card .art {position:absolute;inset:0;display:grid;place-items:start center;padding-top:34px;}
+  .roster-card .art::after {content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,var(--bg) 62%);}
+  .roster-card>*:not(.art) {position:relative;}
+  .roster-card b {font-size:17px;font-weight:800;text-transform:uppercase;}
+  .roster-card .role {font-size:11px;color:var(--ink);}
+  .roster-card .voice {font-size:10px;color:var(--dim);}
+  .roster-card .row {margin-top:8px;flex-wrap:nowrap;}
+  .roster-card button {font-size:11px;font-weight:800;padding:8px;}
+  .roster-card.active .select {background:var(--accent);border-color:var(--accent);color:var(--accent-ink);opacity:1;}
+  .lamp {width:70px;height:70px;border-radius:50%;background:var(--kind);opacity:.9;}
+</style>
+</head>
+<body class="demo-page">
+<p class="ref-banner">Reference mockup of a removed Mochi tool. Nothing here is connected to the app.</p>
+<main class="ref-main">
+<nav class="demo-nav" aria-label="Reference mockups">
+  <a href="./index.html">All tools</a><a href="./show.html">Show and stage</a><a href="./mscript-graph.html">Motion-script graph</a><a href="./sprite-editor.html">Sprite editor</a><a href="./character-editor.html" aria-current="page">Characters and cast</a><a href="./game-pane.html">Tic-tac-toe</a><a href="./camera.html">Camera</a><a href="./voice-hearing.html">Voice and hearing</a><a href="./players.html">Players</a><a href="./modules.html">Modules and nodes</a>
+</nav>
+<h1>Characters and cast</h1>
+<p class="lede note">Two tabs of the old Qt window. Characters let you pick a pack, edit its character.yaml, see which file each expression used, and preview it through the animation engine. Cast showed every installed pack as a card and switched the whole app to the one you selected.</p>
+
+<div class="tabs" data-tabs role="tablist">
+  <button data-show="tab-characters" aria-selected="true">Characters</button>
+  <button data-show="tab-cast">Cast</button>
+</div>
+
+<section class="win" id="tab-characters">
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Characters</span></div>
+  <div class="win-body">
+    <div class="row">
+      <label>Character <select style="min-width:260px"><option>Bitmap Man  [bitmap man]</option><option>Eric  [Eric]</option><option>Emotes  [Sprite Emotes]</option><option>GLaDOS  [glados]</option></select></label>
+      <span class="dim">clip set  &bull;  bitmap</span>
+      <label class="push">Editor <select data-stack><option value="ed-sprite">Sprite Editor</option><option value="ed-bitmap">Bitmap Editor</option><option value="ed-map" selected>Asset Map</option></select></label>
+      <button>Reload</button>
+    </div>
+    <div class="tabs" data-tabs role="tablist">
+      <button data-show="pg-config">Config</button><button data-show="pg-assets" aria-selected="true">Asset Editor</button><button data-show="pg-preview">Render Preview</button>
+    </div>
+
+    <div class="col" id="pg-config" hidden>
+      <p class="status mono">characters/bitmap man/character.yaml</p>
+      <pre class="code yaml">schema: character/v1
+
+character: bitmap_man
+name: "Bitmap Man"
+version: 0.1.0
+description: &gt;-
+  A monochrome eye character built from paired 32x32 legacy bitmap sprites.
+
+kind: clip_set
+
+render:
+  adapter: bitmap
+  asset: assets/faces/neutral_blink.json
+  ideal_size: [72, 32]
+  framing: fit
+  scaling: nearest
+
+expressions:
+  neutral: {clips: assets/faces/neutral_blink.json, loop: false}
+  happy: {clips: assets/faces/happy_blink.json, loop: false}
+  closed: {clips: assets/faces/closed.json, loop: false}
+  look_down: {clips: assets/faces/look_down.json, loop: false}
+  sad: {clips: assets/faces/sad_blink.json, loop: false}
+  look_up: {clips: assets/faces/look_up.json, loop: false}
+
+default_expression: neutral</pre>
+      <div class="row"><span class="status grow">Loaded and valid</span><button>Save and validate</button></div>
+    </div>
+
+    <div class="col" id="pg-assets">
+      <div class="col" id="ed-sprite" hidden><p class="status">The Sprite Editor filled this page for sprite-sheet packs. It has its own mockup: <a href="./sprite-editor.html">Sprite editor</a>.</p></div>
+      <div class="col" id="ed-bitmap" hidden><p class="status">The Bitmap Editor filled this page for bitmap packs. It is not one of the tools kept in this reference, so it is not drawn here.</p></div>
+      <div class="col" id="ed-map">
+        <h2 style="margin:0">Bitmap Man - bitmap clip set</h2>
+        <p class="status">Double-click a row to render it through the animation engine. Edit paths, adapters, states, and expressions in Config.</p>
+        <div class="table-wrap"><table class="grid">
+          <thead><tr><th>Expression</th><th>State</th><th>Adapter</th><th>Address</th><th>Asset</th><th>File</th></tr></thead>
+          <tbody data-pick>
+            <tr aria-selected="true"><td>neutral</td><td></td><td>bitmap</td><td>clip</td><td>assets/faces/neutral_blink.json</td><td>found</td></tr>
+            <tr><td>happy</td><td></td><td>bitmap</td><td>clip</td><td>assets/faces/happy_blink.json</td><td>found</td></tr>
+            <tr><td>closed</td><td></td><td>bitmap</td><td>clip</td><td>assets/faces/closed.json</td><td>found</td></tr>
+            <tr><td>look_down</td><td></td><td>bitmap</td><td>clip</td><td>assets/faces/look_down.json</td><td>found</td></tr>
+            <tr><td>sad</td><td></td><td>bitmap</td><td>clip</td><td>assets/faces/sad_blink.json</td><td>found</td></tr>
+            <tr><td>look_up</td><td></td><td>bitmap</td><td>clip</td><td>assets/faces/look_up.json</td><td>found</td></tr>
+          </tbody></table></div>
+        <div class="row"><button class="push">Preview selected</button></div>
+      </div>
+    </div>
+
+    <div class="col" id="pg-preview" hidden>
+      <div class="screen" style="min-height:300px">Choose an expression and press Play</div>
+      <div class="row"><label>Expression <select><option>neutral</option><option>happy</option><option>closed</option><option>look_down</option><option>sad</option><option>look_up</option></select></label>
+        <label>State <select><option>-</option></select></label><button>Play</button><button>Stop</button></div>
+      <p class="status">kind: clip_set   adapter: bitmap   default asset: assets/faces/neutral_blink.json</p>
+    </div>
+  </div>
+</section>
+
+<section class="win" id="tab-cast" hidden>
+  <div class="win-title">Mochi - Bitmap Man<span class="push">tab: Cast</span></div>
+  <div class="win-body">
+    <p class="status">Who the agent is. Selecting switches the face, the voice and the persona together - everywhere, including the avatar window.</p>
+    <div class="roster">
+      <article class="roster-card active"><div class="art"><div class="eyes pixel"><i></i><i></i></div></div><b>Bitmap Man</b><span class="role">a pair of monochrome eyes drawn on a 32-by-32 grid</span><span class="voice">voice &middot; terse, literal, machine-plain</span><div class="row"><button class="select grow" disabled>&#x2713; ACTIVE</button><button disabled title="not wired up - edit packs on the Characters tab">EDIT</button></div></article>
+      <article class="roster-card"><div class="art"><div class="lamp k-animation"></div></div><b>Eric</b><span class="role">a household robot doing its best human impression</span><span class="voice">voice &middot; bright, over-eager, a beat too enthusiastic</span><div class="row"><button class="select grow">SELECT</button><button disabled title="not wired up - edit packs on the Characters tab">EDIT</button></div></article>
+      <article class="roster-card"><div class="art"><div class="lamp k-light"></div></div><b>GLaDOS</b><span class="role">the AI running the Aperture Science labs</span><span class="voice">voice &middot; cold, clipped, falsely cheerful</span><div class="row"><button class="select grow">SELECT</button><button disabled title="not wired up - edit packs on the Characters tab">EDIT</button></div></article>
+    </div>
+  </div>
+</section>
+
+<p class="foot">Sample content: the manifest, expressions, roles and voice lines are taken from the Bitmap Man, Eric and GLaDOS packs as they stood in Mochi. The card art is a stand-in shape, not the packs' real card.png. The EDIT button was already disabled in the Qt tool. Tabs, the Editor list and table rows respond; Reload, Save, Play and SELECT do nothing here.</p>
+</main>
+<script src="./reference.js"></script>
+</body>
+</html>
