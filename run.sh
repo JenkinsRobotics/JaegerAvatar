@@ -3,8 +3,11 @@
 #   ./run.sh              the app: Jaeger Agent in an avatar from avatars/, on the shared screen (what a robot runs,
 #                         without the robot). Flags are Jaeger Agent's launcher's: --avatar PACK[/LOOK], --tools full|short,
 #                         --mute, --no-mic, --browser, --no-window, --help.
-#   ./run.sh --studio     the pack workshop: the Studio pages for making, comparing and checking avatar packs.
-#                         Its flags follow --studio (--browser, --scripted, --port).
+#   ./run.sh --packs      the Packs space: how each pack works, its assets, a preview window, editing and checks.
+#                         Every look in it is drawn by the animation module; no agent runs. Flags follow --packs
+#                         (--port, --browser, --no-window).
+#   ./run.sh --studio     the older Studio, which still has its own renderers. Kept until its remaining tools have
+#                         moved to the Packs space. Flags follow --studio (--browser, --scripted, --port).
 set -eu
 cd "$(dirname "$0")"
 
@@ -24,6 +27,10 @@ agent_env() {
   fi
 }
 
+if [ "${1:-}" = "--packs" ]; then
+  shift; agent_env || exit 1
+  exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_avatar.workshop "$@"
+fi
 if [ "${1:-}" != "--studio" ]; then
   agent_env || exit 1
   exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_agent.body.launcher --project "$PWD" --state-dir .jaeger-avatar "$@"

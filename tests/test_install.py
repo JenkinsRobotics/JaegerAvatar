@@ -23,7 +23,7 @@ STUDIO = ['python3 -m venv .venv', 'python -m pip install -r requirements-app.tx
 
 
 class RunScriptTest(unittest.TestCase):
-    """./run.sh is the app (Jaeger Agent's launcher on this repository); ./run.sh --studio is the pack workshop."""
+    """./run.sh is the app (Jaeger Agent's launcher on this repository), --packs the Packs space, --studio the older Studio."""
 
     def run_sh(self, *args, pythons=('python3', 'python3.12'), fail='', again=False, ok=True):
         """Run run.sh in an empty folder with stub Pythons; returns (what was called, stderr)."""
@@ -66,7 +66,13 @@ class RunScriptTest(unittest.TestCase):
         self.assertIn('tries again', err)
         self.assertIn('python3.12 -m venv .agent-venv', self.run_sh(again=True)[0])
 
-    # the pack workshop
+    # the Packs space
+    def test_packs_runs_in_the_agents_environment_on_the_animation_module(self):
+        calls, _ = self.run_sh('--packs', '--port', '1')
+        self.assertEqual(calls, AGENT + ['python -m jaeger_avatar.workshop --port 1'])
+        self.assertEqual(self.run_sh('--packs', again=True)[0], ['python -m jaeger_avatar.workshop'])
+
+    # the older Studio
     def test_studio_on_a_fresh_checkout_gets_its_own_environment_and_the_agent_then_starts(self):
         calls, _ = self.run_sh('--studio', '--port', '1')
         self.assertEqual(calls, STUDIO + AGENT + ['python -m jaeger_avatar --port 1'])

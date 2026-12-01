@@ -1,3 +1,43 @@
+# The Packs space — December 2, 2026
+
+**Implemented and run today**
+
+- `./run.sh --packs` (`python -m jaeger_avatar.workshop`, in `.agent-venv`)
+  opens the Packs space in the NexusUI shell: a pack list, and for the chosen
+  pack the sub-tabs How it works, Preview, Assets, Edit, Checks and files;
+  and a Compare page for up to four looks under one set of controls.
+- It has no animation code of its own. A look in the preview window or on
+  Compare is a body opened by the animation module through Jaeger Agent's
+  virtual players, shown as that module's stream viewer and commanded with
+  `avatar-control/v1`. A test fails if a renderer, a canvas drawing call or a
+  YAML parser appears in it.
+- Driven in a headless browser against all 57 packs (113 looks): Vita's VRM
+  look previewed, set to joy and its mouth opened with no agent running;
+  JP01 and Momo kept for Compare and set to joy together; one file of the
+  emotes pack played alone in the preview window. Its window was not opened.
+- Editing: `avatar.yaml` is replaced only by a version the animation
+  module's pack reader accepts; the file as it was is kept under
+  `.jaeger-avatar/backup/`.
+- `scripts/push_packs.py` compares this repository's packs with Jaeger
+  Agent's official folder (`jaeger_agent/ui/avatars`) and copies the ones
+  named with `--write`. Run today without `--write` only: 57 packs here, one
+  (`jaeger`) there, nothing copied.
+
+**Not done**
+
+- The older Studio (`./run.sh --studio`, `app/`) is still in the repository
+  with its own renderers, rig driver, conversation and agent host. It is not
+  used by the app or the Packs space. It was not removed today because other
+  uncommitted work was in progress in `app/web/` at the time.
+- Studio tools with no counterpart in the Packs space yet: voice comparison,
+  the data-flow view, recording, the transparent and green output window, the
+  performance review pages, and the per-look exhibit sheets.
+- The Packs space is its own window. Jaeger Agent's screen has no way yet for
+  a project to add a page, so it is not a tab beside the app's Home.
+- Nothing has been sent to Jaeger Agent's packs folder from here.
+
+---
+
 # Mochi video recreation belongs to Mochi — December 1, 2026
 
 Mochi remains a separate avatar pack. Its v0.4 adds **Mochi Classic Vector**

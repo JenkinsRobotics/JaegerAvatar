@@ -12,7 +12,8 @@ the prepared Singer A performance.
 
 ```sh
 ./run.sh                 # the app: Jaeger Agent in an avatar from avatars/
-./run.sh --studio        # the pack workshop: the Studio pages below
+./run.sh --packs         # the Packs space: how a pack works, its assets, a preview window, editing, checks
+./run.sh --studio        # the older Studio (see below)
 ```
 
 **The app** (since December 1, 2026) is Jaeger Agent's own launcher and screen,
@@ -24,11 +25,26 @@ its settings (`avatar.toml`). `./run.sh --avatar PACK[/LOOK]` picks the avatar;
 `--help` lists the rest. Checked December 1 with the real agent: Vita, from her
 pack, answered one typed line. The window itself was not opened in that check.
 
-**The pack workshop** is what this application has that a robot does not: the
-Studio pages for making, comparing and checking avatar packs, described in the
-rest of this page. It still carries its own conversation and agent host from
-before the app moved to Jaeger Agent; those are now a second copy and are due
-to be removed from it, leaving the pack tools.
+**The Packs space** (December 2, 2026) is what this application has that a
+robot does not. Choose a pack and it shows, in sub-tabs: *How it works* (who the
+character is, and for each look what draws it and what it can show), *Preview*
+(a window where the look plays with a button for every feeling, reaction and
+action it offers, where it looks and how far its mouth is open, with no agent
+running), *Assets* (every file by kind, with pictures and clips shown and any
+file the engine can play sent to the preview window), *Edit* (`avatar.yaml`,
+saved only when the pack reader accepts it) and *Checks and files*. A *Compare*
+page holds up to four looks side by side under one set of controls. It draws
+nothing itself: every look is a body opened by the animation module, the one
+Jaeger Agent and the robots use, and its page is in the same NexusUI shell.
+
+Packs are developed here and shipped by Jaeger Agent:
+`.agent-venv/bin/python scripts/push_packs.py` says which packs differ from
+Jaeger Agent's official ones, and sends the ones named when given `--write`.
+
+**The older Studio** (`--studio`) is described in the rest of this page. It
+still has its own conversation, agent host, rig driver and copies of the
+renderers, which the app and the Packs space no longer use. It is kept only
+until its remaining tools have moved, and is then to be removed.
 
 `./run.sh --studio` opens **http://127.0.0.1:8790/**. `--studio --scripted` needs no conversational
 model; `--studio --port 8790` selects the local port. On a fresh checkout, the launcher

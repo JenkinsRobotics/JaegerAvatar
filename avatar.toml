@@ -1,6 +1,6 @@
 # Jaeger Avatar's settings for the app it runs (Jaeger Agent's launcher and screen, as a robot's app does). What the
-# Settings page changes is kept in .jaeger-avatar/settings.json and laid over these. The pack workshop
-# (./run.sh --studio) does not read this file.
+# Settings page changes is kept in .jaeger-avatar/settings.json and laid over these. The Packs space
+# (./run.sh --packs) does not read this file.
 
 [config.player]
 # The avatar worn at start: "<pack>" or "<pack>/<look>" from avatars/. This app has no pinned bundle, so one is named.
