@@ -1,7 +1,8 @@
 /* The Packs space. The shell is NexusUI's (app-shell.css), colours and controls the Studio's (theme.css, .demo-page). */
 html, body, #app { height: 100%; margin: 0; }
 .nx-main { min-height: 0; overflow: hidden; }
-.page { height: 100%; min-height: 0; } .page[hidden] { display: none; }
+/* The Studio's controls (.demo-page) are for the pages, not the shell around them: the shell has its own. */
+.page.demo-page { height: 100%; min-height: 0; background: transparent; } .page[hidden] { display: none; }
 .dim, small { color: var(--muted, #8b93a7); }
 .bad { color: #e5a23c; } .good { color: var(--aether-color-ok, #4ec98a); }
 #page-packs { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
@@ -9,7 +10,7 @@ html, body, #app { height: 100%; margin: 0; }
 #find { width: 100%; } #count { margin: 8px 2px; font-size: 12px; }
 #packs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 #packs button { width: 100%; text-align: left; background: transparent; border-color: transparent; display: flex; justify-content: space-between; gap: 8px; }
-#packs button:hover { background: var(--panel2); } #packs button[aria-current=true] { background: var(--accent); color: #fff; }
+#packs button:hover { background: var(--aether-color-bg-hover); } #packs button[aria-current=true] { background: var(--aether-color-bg-selected); color: var(--aether-color-text-on-selected); }
 .pack { min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 16px 22px 0; }
 .pack > .dim { align-self: start; }
 .pack-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .pack-head h1 { margin: 0; font-size: 24px; }
@@ -24,7 +25,7 @@ html, body, #app { height: 100%; margin: 0; }
 .look { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
 .look p { margin: 2px 0 0; } .look .names { grid-column: 1 / -1; font-size: 12px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; } button:disabled { opacity: .5; }
+button.primary { background: var(--aether-color-text); border-color: transparent; color: #111; font-weight: 500; } button:disabled { opacity: .5; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; } .chips button { padding: 2px 10px; border-radius: 999px; font-size: 12px; }
 .preview { display: grid; grid-template-columns: minmax(280px, 520px) minmax(260px, 1fr); gap: 18px; align-items: start; }
 .window { background: #000; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; aspect-ratio: 1; }

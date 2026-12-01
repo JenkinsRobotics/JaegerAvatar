@@ -1,4 +1,5 @@
 @import url("./aether-tokens.css");   /* Aether's look, copied (see that file); the app's variables below are mapped onto it */
+@import url("./app-shell/nexus-theme.css");   /* NexusUI's look over those tokens: neutral greys, rounder shapes (December 2026) */
 :root { color-scheme:dark; --bg:var(--aether-color-bg-app); --panel:var(--aether-color-bg-panel); --panel2:var(--aether-color-bg-control); --line:var(--aether-color-border); --ink:var(--aether-color-text); --dim:var(--aether-color-text-dim); --accent:var(--aether-color-accent); --accent-ink:var(--aether-color-text-on-selected); --warm:var(--aether-color-warn); --hot:var(--aether-color-error);
   --hover:var(--aether-color-bg-control-hover); --line-hover:var(--aether-color-border-control-hover); --accent-hover:var(--aether-color-accent-icon); }
 /* Home-page tokens are shared by Studio and its companion demo pages. */

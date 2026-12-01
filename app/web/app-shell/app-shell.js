@@ -7,6 +7,8 @@
 //     sections: [{ id: 'pages', title: 'Pages', items: [{ id: 'home', label: 'Studio', icon: 'home' }] }],
 //     current: 'home', onSelect: id => show(id), settings: { id: 'settings', label: 'Settings', icon: 'settings' },
 //     profile: { name: 'Nori', detail: 'Ready', connection: 'connected' }, status: { name: 'Jaeger Avatar', connection: 'local' } });
+//   A section is a category: { id, title, icon, items, bottom? }. `icon` is its button in the collapsed rail (its first
+//   item's icon when not given); `bottom: true` keeps it at the foot of the sidebar (settings).
 //   shell.main          // the app's existing content was moved in here, unchanged
 //   shell.tools         // an element in the footer for the app's own controls (moved there, ids kept)
 //   shell.setCurrent(id); shell.setProfile({...}); shell.setStatus({...}); shell.setBadge(id, value)
@@ -43,23 +45,32 @@ export function mountAppShell(root, cfg) {
   brand.addEventListener('click', () => { const on = !side.classList.contains('nx-collapsed'); setRail(on); remember(railKey, on); });
   setRail(remembered(railKey, false));
 
-  const body = h('div', 'nx-sidebar-body'), sections = h('div', 'nx-sections');
+  // A section is a category. Open, the sidebar lists it under its title. Collapsed to the rail it is one icon, and
+  // pointing at that icon (or tabbing to it) opens the category's own pages as a panel floating beside the rail.
+  const body = h('div', 'nx-sidebar-body'), sections = h('div', 'nx-sections'), lower = h('div', 'nx-sections nx-sections-lower');
+  const cats = new Map(), home = new Map();        // section id -> its rail button; item id -> its section id
   for (const s of cfg.sections) {
-    const nav = h('nav', 'nx-section', { 'aria-label': s.title ?? 'Navigation' }), items = h('div', 'nx-section-items');
+    const nav = h('nav', 'nx-section', { 'aria-label': s.title ?? 'Navigation' }), items = h('div', 'nx-section-items'), fly = h('div', 'nx-fly');
+    const cat = h('button', 'nx-cat', { type: 'button', title: s.title ?? '', 'aria-label': s.title ?? 'Navigation', 'aria-haspopup': 'true' });
+    cat.append(icon(s.icon ?? s.items[0]?.icon));
+    cat.addEventListener('click', () => { const at = s.items.find(it => rows.get(it.id)?.getAttribute('aria-current')) ?? s.items[0]; if (at) rows.get(at.id)?.click(); });
+    cats.set(s.id, cat); nav.append(cat);
     if (s.title) {
       const key = `nx-shell-${cfg.id}-${s.id}`, cap = h('button', 'nx-caption', { type: 'button' }), t = h('span');
       t.textContent = s.title;
       const set = open => { items.hidden = !open; cap.setAttribute('aria-expanded', String(open)); cap.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} ${s.title}`); cap.replaceChildren(t, icon(open ? 'chevron-down' : 'chevron-right')); };
       cap.addEventListener('click', () => { const open = items.hidden; set(open); remember(key, open); });
       set(remembered(key, true));
-      nav.append(cap);
+      const head = h('div', 'nx-fly-title'); head.textContent = s.title;   // the panel's heading; the caption is the open sidebar's
+      fly.append(head, cap);
     }
-    for (const it of s.items) items.append(row(it));
-    nav.append(items); sections.append(nav);
+    for (const it of s.items) { items.append(row(it)); home.set(it.id, s.id); }
+    fly.append(items); nav.append(fly); (s.bottom ? lower : sections).append(nav);
   }
   body.append(sections);
 
   const foot = h('div', 'nx-sidebar-footer'), tools = h('div', 'nx-tools');
+  if (lower.childElementCount) foot.append(lower);   // categories kept at the foot of the sidebar (settings)
   for (const t of cfg.tools ?? []) tools.append(row(t));
   foot.append(tools);
   if (cfg.settings || cfg.apps) { const st = h('div', 'nx-settings'); for (const it of [cfg.settings, cfg.apps]) if (it) st.append(row(it)); foot.append(st); }
@@ -74,7 +85,11 @@ export function mountAppShell(root, cfg) {
 
   const shell = {
     main, tools, sidebar: side,
-    setCurrent(id) { for (const el of rows.values()) el.removeAttribute('aria-current'); rows.get(id)?.setAttribute('aria-current', 'page'); },
+    setCurrent(id) {
+      for (const el of rows.values()) el.removeAttribute('aria-current');
+      rows.get(id)?.setAttribute('aria-current', 'page');
+      for (const [section, cat] of cats) cat.toggleAttribute('data-current', home.get(id) === section);   // the rail shows which category the page is in
+    },
     setBadge(id, value) { const el = rows.get(id); if (!el) return; let b = el.querySelector('.nx-badge'); if (value === undefined || value === null || value === '') { b?.remove(); return; } if (!b) { b = h('span', 'nx-badge'); el.append(b); } b.textContent = value; },
     setProfile(p) {
       if (!p) { profile.replaceChildren(); return; }

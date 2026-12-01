@@ -8,7 +8,7 @@ import { packList } from './packlist.js';
 const PAGES = { packs: document.querySelector('#page-packs'), compare: document.querySelector('#page-compare') };
 const shell = mountAppShell(document.querySelector('#app'), {
   id: 'jaeger-avatar-packs', brand: { name: 'Jaeger', suffix: 'Avatar' },
-  sections: [{ id: 'packs', title: 'Packs', items: [{ id: 'packs', label: 'Packs', icon: 'library' }, { id: 'compare', label: 'Compare', icon: 'layers' }] }],
+  sections: [{ id: 'packs', title: 'Packs', icon: 'library', items: [{ id: 'packs', label: 'Packs', icon: 'library' }, { id: 'compare', label: 'Compare', icon: 'layers' }] }],
   current: 'packs', onSelect: id => show(id),
   profile: { name: 'Pack workshop', detail: 'No agent here: packs only', connection: 'local' },
   status: { name: 'Jaeger Avatar · Packs', connection: 'local', message: 'Every look is drawn by the animation module', company: 'Jenkins Robotics' },
