@@ -90,7 +90,10 @@ does not imply a renderer is installed. The Python loader in
   It requires a pack-local `render.asset` with `schema: vector-face-rig/v1`:
   Jaeger's `rigs/mascot.json` owns silhouette paths, face bounds, palette,
   eye geometry and mouth poses. The renderer interprets that data without
-  embedding the character artwork in the agent or engine. Historical built-in
+  embedding the character artwork in the agent or engine. Optional
+  `render.performance_asset` references a local `vector-clip/v1` asset, exposed
+  as named actions on all three head views. Replacement, Stop and speech
+  interrupt that performance; speech resumes the live rig. Historical built-in
   rigs that predate this asset separation have not all been migrated yet.
   Timed speech poses (aa/ee/ih/oh/ou, p/f closures, jaw and shape weights)
   are common input. Sprite rows or clip choices can declare matching mouth
@@ -190,3 +193,15 @@ existing `character/v1` contract remains in service for unmigrated clients.
 Version and coordinate changes at that boundary rather than silently changing it.
 
 The original Mochi drop-in character format, which every pack preserves under `sources/mochi/`, is documented in [mochi-format/CHARACTER_FORMAT.md](mochi-format/CHARACTER_FORMAT.md) (Mochi itself is archived; this app builds, tests and packages packs now).
+
+### Jaeger face styles
+
+The pack-local `vector-face-rig/v1` data may define additional 26-number eye or
+mouth contours using the same four-cubic topology. `expressions` maps action
+names to `{eye, mouth, duration_s}`; these bounded presets blend into the live
+face and expire. The speech mouth and blink remain active. `color_styles` maps
+action names to an accent mode, a solid hex colour, an emotion tint with a
+0–1 mix, or a palette cycle with `colors` and `period_s`. Stop returns to the
+pack's default style. These are renderer actions, not permissions or agent
+settings. A `vector-clip/v1` asset may declare `ink_colors` so its neutral ink
+follows the face style; other coloured details are preserved.

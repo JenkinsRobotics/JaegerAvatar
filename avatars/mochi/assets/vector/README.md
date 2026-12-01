@@ -8,10 +8,12 @@ videos remain selectable, unchanged, elsewhere in this same pack.
 - `source/mochi/cell_*.js`: the ten authored mathematical performances, with
   measured pose timing and cleaned-up geometry.
 - `source/mochi-scenes.js`: the complete clip registry.
+- `pairs.json`: one-to-one mapping of all ten video clips to named vectors,
+  with hashes for each original video and the compiled vector asset.
 - `classic.json`: portable `vector-clip/v1` drawing data. Canvas paths, gradients,
   transforms and pose timing; no pixel frames, video samples or executable code.
 
-Rebuild from the JaegerAvatar checkout with `node scripts/build_mochi_vectors.mjs`.
+Rebuild from the JaegerAvatar checkout with `node scripts/build_vector_performances.mjs`.
 Use `--check` to verify reproducibility. This also refreshes the Studio's static
 math copies used by the existing 3D comparison and exported embedded consumer.
 Edit the pack source, not those generated app copies.

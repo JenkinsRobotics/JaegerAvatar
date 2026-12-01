@@ -38,6 +38,43 @@
 
 ---
 
+# Jaeger square adaptation and Mochi clip pairs — December 1, 2026
+
+All live Jaeger faces now share this style, including the earlier `jaeger_rig`
+face. The pack defaults to Jaeger 2D; its archived portrait stays selectable.
+Eight named expression presets include hearts, stars, evil, happiness, sadness,
+anger, surprise and sleepiness. Six face-colour modes include the accent tint,
+emotion tint, a continuous pastel cycle, mint, amber and pink. Shapes, palette
+and timings live in the pack rig. Speech keeps its own mouth control while
+expression eyes and colours continue; Stop resets the temporary effects.
+Neutral ink in the imported performances follows the same colour style, while
+their authored coloured details remain intact. `/jaeger-heads.html` exposes
+these controls across 2D, 3D and screen output using the Studio theme.
+
+Mochi keeps all ten original videos and their rectangle-layout vector rebuilds.
+`assets/vector/pairs.json` explicitly pairs each original clip with its named
+vector and records hashes. The vectors are cleaned-up recreations at matching
+pose timing, not pixel-identical raster copies.
+
+Jaeger v0.6 owns a separate square adaptation of all ten performances: large eye
+shapes above the lowered mouth, grouped tongue/bubble/kiss details, and centred
+Pong/speedometer transformations. Pack-owned source and compiled drawing data
+live in `avatars/jaeger/assets/vector`. The three existing mascot views share
+this asset and expose its actions; the live rig now uses matching larger eyes
+and vertical spacing. Stop resets a performance, and speech interrupts it to
+return control to the live phoneme rig. The comparison page synchronizes the
+original video, Mochi vectors and Jaeger's adapted head to the same clip/time.
+
+Verified: 142 application/pack tests and 57 Node checks passed; the engine's
+three-view expression/colour/speech test passed. Comparison and head-demo
+controls were exercised at 390, 800 and 1500 px widths. Mochi's compiled vector
+asset retains SHA256 `5d14db8f42f6ac3fb54cb35791068a2afc21ad83f1ac85b454521e1eaabfb111`.
+Review images are in `dev/evidence/2026-12-01-jaeger/`. Native Jaeger Agent was
+restarted on Agent 1.5 / Animation 0.6; its face rendered and its runtime offered
+all 29 actions. The exported default visual bundle's asset hashes verified.
+Fresh-install pins select Agent `a40e62a` and Animation `7014027`; a fresh
+environment installation was not repeated.
+
 # Mochi video recreation belongs to Mochi — December 1, 2026
 
 Mochi remains a separate avatar pack. Its v0.4 adds **Mochi Classic Vector**

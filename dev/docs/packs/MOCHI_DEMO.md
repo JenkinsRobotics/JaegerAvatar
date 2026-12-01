@@ -75,7 +75,7 @@ plays alongside only for comparison. **Procedural only** runs it on its own cloc
 
 Each clip is authored in `avatars/mochi/assets/vector/source/mochi/<clip>.js`,
 registered by the adjacent `mochi-scenes.js` and built on `mochi-face.js`.
-`node scripts/build_mochi_vectors.mjs` compiles safe vector drawing data for the
+`node scripts/build_vector_performances.mjs` compiles safe vector drawing data for the
 selectable **Mochi Classic Vector** representation and refreshes the Studio’s
 static copies. The comparison page also shows the actual pack data at 1440×936;
 the original videos remain unchanged.

@@ -12,8 +12,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans
 <button id="blue">Blue</button><button id="pink">Pink</button>
 <label>Expression <select id="emotion"><option value="joy">Happy</option><option value="neutral">Neutral</option><option value="thinking">Thinking</option><option value="surprised">Surprised</option><option value="sad">Sad</option><option value="angry">Angry</option><option value="sleepy">Sleepy</option></select></label>
 <label><input id="talk" type="checkbox"> Animate speech</label>
+<label>Face colour <select id="color-style"></select></label>
+<label>Animation <select id="action"></select></label><button id="play">Play</button>
 <button id="blink">Blink</button><button id="stop">Stop</button>
-<label>Screen <select id="resolution"><option>64</option><option>128</option><option selected>256</option><option>512</option></select>px</label>
+<label>Screen <select id="resolution"><option>64</option><option>128</option><option selected>512</option><option>1024</option><option>2048</option></select>px</label>
 </div>
 <div class="views">
 <article><h2>Jaeger 2D</h2><div class="stage"><canvas id="flat" aria-label="Jaeger 2D preview"></canvas></div><p>Clean vector silhouette, animated eyes and mouth.</p></article>

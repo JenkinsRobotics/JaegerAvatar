@@ -62,6 +62,8 @@ def catalog(root=ROOT):
             root_path = local_path(folder, rep['root'])
             entry['exhibit'] = exhibit(folder, root_path, p)
             if 'controls' in p: entry['controls'] = p['controls']
+            if render.get('performance_asset'):
+                entry['performanceAsset'] = asset_url(folder, local_path(root_path, render['performance_asset']))
             asset = render.get('asset')
             if asset:
                 path = local_path(root_path, asset)

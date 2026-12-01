@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {validateVectorClip, drawVectorClip, VectorClip} from '../app/web/render-vector-clip.js';
+const square=JSON.parse(fs.readFileSync(new URL('../avatars/jaeger/assets/vector/classic.json',import.meta.url)));
 const data=JSON.parse(fs.readFileSync(new URL('../avatars/mochi/assets/vector/classic.json',import.meta.url)));
 
 test('all compiled poses replay finite vector operations with balanced state',()=>{
+  for(const data of [square, JSON.parse(fs.readFileSync(new URL('../avatars/mochi/assets/vector/classic.json',import.meta.url)))]) {
   validateVectorClip(data);
   for(const name of Object.keys(data.clips)){
     for(let f=0;f<data.clips[name].frames.length;f++){
@@ -17,6 +19,7 @@ test('all compiled poses replay finite vector operations with balanced state',()
       drawVectorClip(ctx,data,name,f/data.clips[name].fps);
       assert.equal(depth,0);
     }
+  }
   }
 });
 
@@ -37,4 +40,14 @@ test('vector performances restart, replace, stop and end at rest',async()=>{
 test('vector assets cannot name executable drawing operations',()=>{
   const bad=structuredClone(data);bad.commands.push(['eval','alert(1)']);
   assert.throws(()=>validateVectorClip(bad),/Unsupported/);
+});
+
+test('only pack-declared neutral ink follows the face palette',()=>{
+  const colors=[];
+  const ctx=new Proxy({canvas:{width:360,height:360}},{get(o,k){return k in o?o[k]:()=>{};},set(o,k,v){if(k==='fillStyle')colors.push(v);o[k]=v;return true;}});
+  const clip={viewbox:[360,360],default_clip:'rest',ink_colors:['#fbfefb'],commands:[['set','fillStyle','#fbfefb'],['set','fillStyle','#ff2244']],drawings:[[0,1]],clips:{rest:{fps:24,frames:[0]}}};
+  drawVectorClip(ctx,clip,'rest',0,360,360,{ink:'#91f7d1'});
+  assert.deepEqual(colors,['#000','#91f7d1','#ff2244']);
+  colors.length=0;drawVectorClip(ctx,{...clip,ink_colors:[]},'rest',0,360,360,{ink:'#91f7d1'});
+  assert.deepEqual(colors,['#000','#fbfefb','#ff2244']);
 });

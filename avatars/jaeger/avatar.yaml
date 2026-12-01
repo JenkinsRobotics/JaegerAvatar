@@ -1,10 +1,10 @@
 schema: avatar/v1
 avatar: jaeger
 name: Jaeger
-version: 0.5.0
+version: 0.6.0
 description: Jaeger, with live 2D, 3D and screen-only mascot representations.
 default_profile: mochi
-default_representation: mochi
+default_representation: mascot_2d
 profiles:
   mochi:
     source: mochi
@@ -60,20 +60,19 @@ representations:
     path_aliases:
       characters/Jaeger: sources/mochi
   jaeger_rig:
+    name: Jaeger Face
     format: avatar/rig-v1
     root: .
     presentation:
       kind: rig
       render:
-        adapter: nori-led
-        preset: visor
-        look:
-          filter:
-            hue: 20
-            brightness: 0.55
-            contrast: 1.3
+        adapter: jaeger-head
+        asset: rigs/mascot.json
+        preset: led
+        performance_asset: assets/vector/classic.json
       defaults:
-        tag: visor rig, own look
+        accent: '#5b8fff'
+        tag: live vector face
         kokoro: bm_george
         library: true
         pack: jaeger
@@ -86,7 +85,8 @@ representations:
       render:
         adapter: jaeger-head
         asset: rigs/mascot.json
-        preset: '2d'
+        preset: 2d
+        performance_asset: assets/vector/classic.json
       defaults:
         accent: '#5b8fff'
         tag: live mascot head
@@ -102,7 +102,8 @@ representations:
       render:
         adapter: jaeger-head
         asset: rigs/mascot.json
-        preset: '3d'
+        preset: 3d
+        performance_asset: assets/vector/classic.json
       defaults:
         accent: '#5b8fff'
         tag: live mascot head
@@ -118,7 +119,8 @@ representations:
       render:
         adapter: jaeger-head
         asset: rigs/mascot.json
-        preset: 'led'
+        preset: led
+        performance_asset: assets/vector/classic.json
       defaults:
         accent: '#5b8fff'
         tag: face-only screen output

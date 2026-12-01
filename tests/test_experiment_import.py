@@ -32,8 +32,10 @@ class RecoveredLibraryTests(unittest.TestCase):
         for name in ("atlas", "nova", "relay", "jaeger_bronze"):
             profiles = load_pack(ROOT / "avatars" / name)["profiles"]
             self.assertIn("draft", profiles["jaeger_avatar"]["character"]["author"])
-        # Mochi's unrelated Jaeger identity must not be replaced by the new art.
-        self.assertEqual(load_pack(ROOT / "avatars/jaeger")["default_representation"], "mochi")
+        # The archived portrait remains separate from Jaeger's current live mascot.
+        jaeger = load_pack(ROOT / "avatars/jaeger")
+        self.assertEqual(jaeger["default_representation"], "mascot_2d")
+        self.assertIn("mochi", jaeger["representations"])
 
     def test_archived_prototypes_are_not_registered_as_working_representations(self):
         packs = validate_catalog(ROOT / "avatars")
