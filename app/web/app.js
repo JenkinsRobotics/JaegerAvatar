@@ -134,7 +134,7 @@ function dress(c, f) { if (f.stage) f.stage.faceStyle = c.look ?? c.rep.defaults
 let view = (params.get('face') ?? saved.view) === 'all' ? 'all' : current.id;
 
 // One tab per character; the stage's render switch picks how that character is shown (3D, 2D, Card, LED...).
-const RENDER_KIND = c => c.rep.adapter === 'media' ? (c.rep.mediaType === 'video' ? 'Clips' : 'Card') : ({ 'nori-led': 'LED', 'jaeger-study': 'Vector', 'nori-anime': '2D' }[c.rep.adapter] ?? '3D');
+const RENDER_KIND = c => c.rep.adapter === 'jaeger-head' ? ({'2d':'2D','3d':'3D','led':'LED'}[c.rep.preset]) : c.rep.adapter === 'media' ? (c.rep.mediaType === 'video' ? 'Clips' : 'Card') : ({ 'nori-led': 'LED', 'jaeger-study': 'Vector', 'nori-anime': '2D' }[c.rep.adapter] ?? '3D');
 function rendersOf(c) {
   const list = CHARACTERS.filter(x => x.packId === c.packId), seen = {};
   return list.map(x => {
@@ -1300,6 +1300,15 @@ function fillMoves() {
   $('#moves').replaceChildren(...names.map(n => button(n, true)));
   $('#quick').replaceChildren(...(current.rep.adapter==='jaeger-study' ? (['hal_9000','glados','tars','jarvis','helldiver','daft_punk_1','daft_punk_2'].includes(current.rep.preset)?[]:['wink']) : current.led ? ['wink', 'heart', 'peek'] : current.moves ? ['spin', 'dance', 'celebrate'] : poses ? ['clap', 'lean', 'sway'] : ['wave', 'nod', 'bounce']).map(n => button(n, false)));
   if (current.rep.adapter === 'kin-momo') $('#quick').append(facePicker());
+  if (current.rep.adapter === 'jaeger-head') {
+    const label = document.createElement('label'), input = document.createElement('input');
+    label.textContent = 'Accent '; input.type = 'color'; input.setAttribute('aria-label', 'Avatar accent color');
+    input.value = localStorage.getItem('jaeger-mascot-accent') || '#5b8fff';
+    const recolor = () => { for (const c of CHARACTERS.filter(c => c.rep.adapter === 'jaeger-head')) faceFor(c.id).setAccent(input.value); };
+    input.oninput = () => { localStorage.setItem('jaeger-mascot-accent', input.value); recolor(); }; recolor();
+    const review = document.createElement('a'); review.href='/jaeger-heads.html'; review.textContent='Compare Jaegers';
+    label.append(input); $('#quick').append(label, review);
+  }
 }
 const ACT_LOOK = { spin: ['⟳', 'Spin'], dance: ['♫', 'Dance'], hop: ['↟', 'Hop'], celebrate: ['✷', 'Celebrate'], clap: ['✦', 'Clap'], bow: ['⌄', 'Bow'], heart: ['♡', 'Heart'], point: ['↗', 'Point'], blink: ['◡', 'Blink'], wink: ['◕', 'Wink'], sideeye: ['⌁', 'Side-eye'], sparkle: ['✧', 'Sparkle'], roll: ['↻', 'Eye roll'], peek: ['◒', 'Peekaboo'], doze: ['☾', 'Doze'], groove: ['♫', 'Groove'], wake: ['!', 'Wake up'], wave: ['✋', 'Wave'], nod: ['↓', 'Nod'], bounce: ['↟', 'Bounce'], lean: ['↶', 'Lean back'], sway: ['↔', 'Sway'], stand: ['↑', 'Stand'], sit: ['↓', 'Sit'], kneel: ['◟', 'Kneel'] };
 const DISPLAYS = ['mouth', 'eyes', 'pixels'], DISPLAY_NAME = { mouth: 'Eyes and mouth', eyes: 'Eyes only', pixels: 'Pixels' };

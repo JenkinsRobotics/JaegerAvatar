@@ -1,8 +1,8 @@
 schema: avatar/v1
 avatar: jaeger
 name: Jaeger
-version: 0.2.0
-description: A portrait-style Jaeger character.
+version: 0.3.0
+description: Jaeger, with live 2D, 3D and screen-only mascot representations.
 default_profile: mochi
 default_representation: mochi
 profiles:
@@ -76,6 +76,51 @@ representations:
         tag: visor rig, own look
         kokoro: bm_george
         library: true
+        pack: jaeger
+  mascot_2d:
+    name: Jaeger 2D
+    format: avatar/rig-v1
+    root: .
+    presentation:
+      kind: rig
+      render:
+        adapter: jaeger-head
+        preset: '2d'
+      defaults:
+        accent: '#5b8fff'
+        tag: live mascot head
+        library: true
+        kokoro: af_heart
+        pack: jaeger
+  mascot_3d:
+    name: Jaeger 3D
+    format: avatar/rig-v1
+    root: .
+    presentation:
+      kind: rig
+      render:
+        adapter: jaeger-head
+        preset: '3d'
+      defaults:
+        accent: '#5b8fff'
+        tag: live mascot head
+        library: true
+        kokoro: af_heart
+        pack: jaeger
+  mascot_led:
+    name: Jaeger Screen
+    format: avatar/rig-v1
+    root: .
+    presentation:
+      kind: rig
+      render:
+        adapter: jaeger-head
+        preset: 'led'
+      defaults:
+        accent: '#5b8fff'
+        tag: face-only screen output
+        library: true
+        kokoro: af_heart
         pack: jaeger
 sources:
   mochi:

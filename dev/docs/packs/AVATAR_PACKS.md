@@ -78,7 +78,9 @@ does not imply a renderer is installed. The Python loader in
   `format: character/v1` preserves the existing render, expression, mouth, motion,
   mood and sprite-transition semantics without inventing a new playback engine.
   `format: avatar/rig-v1` now selects one of the application-owned `nori-vrm`,
-  `kin-vrm`, `nori-anime`, `nori-3d`, `nori-led`, `kin-momo` or `jaeger-study` adapters.
+  `kin-vrm`, `nori-anime`, `nori-3d`, `nori-led`, `kin-momo`, `jaeger-head` or `jaeger-study` adapters.
+  `jaeger-head` has `2d`, `3d`, and `led` presets, sharing an animated face;
+  `presentation.defaults.accent` supplies its six-digit hex accent color.
   The latter selects one of 16 app-owned vector fan studies; see the
   [demo pack review](DEMO_PACK_REVIEW.md). A fixed
   preset allowlist prevents a pack from naming executable code. VRM assets remain

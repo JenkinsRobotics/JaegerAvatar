@@ -39,7 +39,7 @@ class RecoveredLibraryTests(unittest.TestCase):
         packs = validate_catalog(ROOT / "avatars")
         self.assertEqual(len(packs), 57)
         self.assertEqual(sum(len(p["profiles"]) for p in packs), 64)
-        self.assertEqual(sum(len(p["representations"]) for p in packs), 109)  # +3: omni_core (Jaeger: screen body wearing its own look, the locked screen look, card)
+        self.assertEqual(sum(len(p["representations"]) for p in packs), 112)  # +3: omni_core (Jaeger: screen body wearing its own look, the locked screen look, card)
         archived = 0
         for pack in packs:
             for key, source in pack["sources"].items():

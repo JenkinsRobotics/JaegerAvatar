@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jaeger · Avatar Studio</title><link rel="stylesheet" href="theme.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1220px;margin:auto;padding:32px 24px}a{color:var(--accent)}h1{margin:18px 0 6px;font-size:32px}p{color:var(--dim)}.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--panel);padding:16px;border:1px solid var(--line);border-radius:12px;margin:24px 0}label{display:flex;align-items:center;gap:8px}button,select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}button{cursor:pointer}.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}article{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}h2{font-size:17px;margin:16px}.stage{aspect-ratio:1;background:var(--bg);position:relative}.stage canvas{width:100%;height:100%;display:block}#led{image-rendering:pixelated}article p{margin:16px;font-size:13px}footer{margin-top:24px;color:var(--dim)}@media(max-width:760px){.views{grid-template-columns:1fr}main{padding:20px 16px}.stage{max-height:420px}h1{font-size:27px}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
+</head><body><main>
+<a href="/">← Avatar Studio</a><h1>Meet Jaeger.</h1><p>One character. Three views. Choose your accent and see the same expression across every output.</p>
+<div class="controls">
+<label>Accent <input id="accent" aria-label="Accent color" type="color" value="#5b8fff"></label>
+<button id="blue">Blue</button><button id="pink">Pink</button>
+<label>Expression <select id="emotion"><option value="joy">Happy</option><option value="neutral">Neutral</option><option value="thinking">Thinking</option><option value="surprised">Surprised</option><option value="sad">Sad</option><option value="angry">Angry</option><option value="sleepy">Sleepy</option></select></label>
+<label><input id="talk" type="checkbox"> Animate speech</label>
+<button id="blink">Blink</button><button id="stop">Stop</button>
+<label>Screen <select id="resolution"><option>64</option><option>128</option><option selected>256</option><option>512</option></select>px</label>
+</div>
+<div class="views">
+<article><h2>Jaeger 2D</h2><div class="stage"><canvas id="flat" aria-label="Jaeger 2D preview"></canvas></div><p>Clean vector silhouette, animated eyes and mouth.</p></article>
+<article><h2>Jaeger 3D</h2><div class="stage"><canvas id="solid" aria-label="Jaeger 3D preview"></canvas></div><p>Geometric shell, colored panels and a live screen. Move your pointer to turn the head.</p></article>
+<article><h2>Jaeger Screen</h2><div class="stage"><canvas id="led" aria-label="Jaeger screen preview"></canvas></div><p>Face only. Black background, native-sized pixels, ready for the display stream.</p></article>
+</div><footer>These views share Jaeger's presentation controls. Physical LED-panel mapping is provided by the robot's hardware module.</footer>
+</main><script type="module" src="jaeger-heads.js"></script></body></html>

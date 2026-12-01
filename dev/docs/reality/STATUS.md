@@ -1,3 +1,19 @@
+# Jaeger mascot variants — December 1, 2026
+
+Jaeger's canonical pack now includes **Jaeger 2D**, **Jaeger 3D**, and
+**Jaeger Screen** (`mascot_2d`, `mascot_3d`, `mascot_led`). These reconstruct the
+preserved Mochi head references as the rebranded Jaeger character. The original
+source images and prior representations remain unchanged. One face painter
+handles blink, gaze, expression and jaw motion across vector, geometric 3D and
+face-only views. Accent color changes only the crest and side panels; screen
+features remain white on black. Studio offers a color picker for these views;
+`/jaeger-heads.html` compares them with the shared Studio theme. The renderer
+lives in JaegerAnimation (`render-jaeger-head.js`) with the required app copy.
+Jaeger Agent vendors these three visual definitions as its default avatar;
+selecting them does not change the agent identity or permissions. Native-size
+screen streams are software outputs; physical panel mapping remains the robot
+hardware module's responsibility.
+
 # Current status — November 30, 2026
 
 - **Mochi is un-archived** (Jonathan, November 30): it is the hardware-robot
