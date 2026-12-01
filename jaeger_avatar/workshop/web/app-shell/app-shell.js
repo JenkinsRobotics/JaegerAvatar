@@ -12,8 +12,10 @@
 //   header: { title?, onNew?, newLabel?, right?: { open, onToggle, label? } } is the strip across the top: the dock
 //   button, a + and a toggle for the app's right-hand panel (shell.setRight(open) keeps it in step).
 //   A section: { id, title, icon, items, bottom?, panel? }. `bottom: true` keeps it at the foot of the rail (settings);
-//   an item with `hidden: true` is a page the panel does not list; `panel(close, floating)` returns a Node shown under
-//   the rows. cfg.defaultDocked (true) and cfg.categoryClick ('navigate' | 'panel') are as in AppShell.tsx.
+//   an item with `hidden: true` is a page the panel does not list; items sharing a `group` sit under a caption that folds; `panel(close, floating)` returns a Node shown under
+//   the rows; `divider: true` draws a line above its button. cfg.menus: [{ id, label, icon, dot?, content(close) -> Node }]
+//   are buttons at the foot of the rail, each opening a small menu beside it (connection, the robot's avatar).
+//   cfg.defaultDocked (true) and cfg.categoryClick ('navigate' | 'panel') are as in AppShell.tsx.
 //   shell.main          // the app's existing content was moved in here, unchanged
 //   shell.tools         // an element in the footer for the app's own controls (moved there, ids kept)
 //   shell.setCurrent(id); shell.setProfile({...}); shell.setStatus({...}); shell.setBadge(id, value)
@@ -71,13 +73,26 @@ export function mountAppShell(root, cfg) {
       render();
       if ((cfg.categoryClick ?? 'navigate') === 'navigate' && s.items.length && !s.items.some(it => it.id === state.current)) go(s.items[0]);
     });
+    if (s.divider) (s.bottom ? lower : upper).append(h('span', 'nx-sep'));
     cats.set(s.id, b); (s.bottom ? lower : upper).append(b);
   }
   const profile = h('div', 'nx-profile');
-  tray.append(brand, upper, h('span', 'nx-tray-space'), tools, lower, profile);
+  // Foot menus: one small panel beside the rail's foot, shown for the menu that is open.
+  const foot = h('div', 'nx-menus'), pop = h('div', 'nx-pop', { role: 'dialog' });
+  let menu = null;
+  const setMenu = m => { menu = m; pop.hidden = !m; pop.replaceChildren(); if (m) { pop.setAttribute('aria-label', m.label); pop.append(m.content(() => setMenu(null))); }
+    for (const b of foot.children) b.setAttribute('aria-expanded', String(b.dataset.id === m?.id)); };
+  for (const m of cfg.menus ?? []) {
+    const b = h('button', 'nx-cat', { type: 'button', title: m.label, 'aria-label': m.label, 'aria-haspopup': 'dialog', 'data-id': m.id }), i = h('span', 'nx-menu-icon'), t = h('span', 'nx-label');
+    i.append(icon(m.icon)); if (m.dot) i.append(h('i', 'nx-dot', { 'data-connection': m.dot })); t.textContent = m.label; b.append(i, t);
+    b.addEventListener('click', () => { close(); setMenu(menu?.id === m.id ? null : m); }); foot.append(b);
+  }
+  document.addEventListener('pointerdown', e => { if (menu && !e.target.closest?.('.nx-pop, .nx-menus')) setMenu(null); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu) setMenu(null); });
+  tray.append(brand, upper, h('span', 'nx-tray-space'), tools, lower, ...(foot.childElementCount ? [foot] : []), profile);
 
   let shellTitle = null;
-  const head = cfg.header ? h('header', 'nx-header') : null;
+  const head = cfg.header ? h('header', 'nx-header pywebview-drag-region') : null;
   let dockBtn = null, rightBtn = null;
   if (head) {
     const tool = (name, label, onClick) => { const b = h('button', 'nx-head-btn', { type: 'button', title: label, 'aria-label': label }); b.append(icon(name)); b.addEventListener('click', onClick); return b; };
@@ -97,7 +112,8 @@ export function mountAppShell(root, cfg) {
   const main = h('main', 'nx-main');
   while (root.firstChild) main.append(root.firstChild);   // the app's content, unchanged
   const status = h('footer', 'nx-status', { role: 'status' });
-  app.append(tray, ...(head ? [head] : []), panel, main, status);
+  pop.hidden = true;
+  app.append(tray, ...(head ? [head] : []), panel, pop, main, status);
   root.append(app);
 
   let drawn;                                               // the panel is rebuilt only when what it shows changes
@@ -118,7 +134,19 @@ export function mountAppShell(root, cfg) {
     if (!s) return;
     if (s.title) { const t = h('div', 'nx-panel-title'); t.textContent = s.title; panel.append(t); }
     const listed = s.items.filter(it => !it.hidden);
-    if (listed.length) { const items = h('div', 'nx-section-items'); for (const it of listed) items.append(row(it, !dock)); panel.append(items); }
+    let run = null, name;                                 // rows in order; a run sharing a `group` sits under a caption that folds it
+    for (const it of listed) {
+      if (!run || name !== (it.group ?? '')) {
+        name = it.group ?? ''; run = h('div', 'nx-section-items'); panel.append(run);
+        if (name) {
+          const key = `nx-shell-${cfg.id}-fold-${s.id}-${name}`, shut = remembered(key, false), cap = h('button', 'nx-caption', { type: 'button', 'aria-expanded': String(!shut) }), t = h('span');
+          t.textContent = name; cap.append(t, icon(shut ? 'chevron-right' : 'chevron-down'));
+          cap.addEventListener('click', () => { remember(key, !shut); render(true); });
+          run.append(cap); if (shut) { run = h('div', '', { hidden: true }); }
+        }
+      }
+      run.append(row(it, !dock));
+    }
     const more = s.panel?.(close, !dock); if (more) panel.append(more);
   }
 
