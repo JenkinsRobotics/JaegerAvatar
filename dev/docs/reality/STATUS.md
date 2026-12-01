@@ -30,6 +30,12 @@
   (gemma-4-E4B, Kokoro, Whisper): one typed line answered in character, the
   mouth moving and the feeling set by the agent. Its Outputs page opens up to
   four looks on streams of their own, with pop-out windows.
+- **Later the same day:** the engine also streams any asset file (`AssetBody`), her voice
+  (`avatar/audio.py`, `GET /audio`), and the two screen looks worn by a screen body, so all 109
+  looks open as bodies. Mochi's old Qt app and its `characters/` folder were removed (every
+  file of it is in these packs' `sources/`), and Mochi's panel conversion moved to the new
+  `jaeger-module-hardware`. JP01's face packs still load the JP01 pack's model, so those packs
+  are not self-contained; that is a pack fix to make here.
 - **Not built:** this app's page still uses its own driver in `app.js`, not
   the engine's host. The mouth has no vowel shapes through the engine. The 2
   screen looks are not played alone. No audio stream. WebGL, not WebGPU.
