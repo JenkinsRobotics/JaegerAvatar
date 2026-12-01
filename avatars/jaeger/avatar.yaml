@@ -1,7 +1,7 @@
 schema: avatar/v1
 avatar: jaeger
 name: Jaeger
-version: 0.3.0
+version: 0.5.0
 description: Jaeger, with live 2D, 3D and screen-only mascot representations.
 default_profile: mochi
 default_representation: mochi
@@ -85,6 +85,7 @@ representations:
       kind: rig
       render:
         adapter: jaeger-head
+        asset: rigs/mascot.json
         preset: '2d'
       defaults:
         accent: '#5b8fff'
@@ -100,6 +101,7 @@ representations:
       kind: rig
       render:
         adapter: jaeger-head
+        asset: rigs/mascot.json
         preset: '3d'
       defaults:
         accent: '#5b8fff'
@@ -115,6 +117,7 @@ representations:
       kind: rig
       render:
         adapter: jaeger-head
+        asset: rigs/mascot.json
         preset: 'led'
       defaults:
         accent: '#5b8fff'

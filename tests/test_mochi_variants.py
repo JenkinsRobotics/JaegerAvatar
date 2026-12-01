@@ -8,7 +8,7 @@ class MochiVariants(unittest.TestCase):
         pack=load_pack(ROOT/'mochi',verify_sources=True)
         self.assertEqual(pack['default_representation'],'mochi')
         self.assertEqual({r['name'] for r in pack['representations'].values()},
-                         {'Mochi Classic','Mochi Enhanced','Mochi Live','Mochi Portrait','Mochi 3D'})
+                         {'Mochi Classic','Mochi Enhanced','Mochi Live','Mochi Portrait','Mochi 3D','Mochi Classic Vector'})
         row=next(p for p in catalog() if p['id']=='mochi')
         self.assertEqual(next(r for r in row['representations'] if r['id']=='classic')['name'],'Mochi Classic')
         for key in ['classic','mochi']:

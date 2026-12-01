@@ -8,6 +8,7 @@ another animation technique.
 | Name | Representation | Technique | Deployment requirement |
 | --- | --- | --- | --- |
 | Mochi Classic | mochi / classic | Original 360x234 video animation, five paired scenes | H.264 video player or Mochi/JaegerAnimation |
+| Mochi Classic Vector | mochi / classic_vector | Pack-owned vector paths, ten named performances | JaegerAnimation 0.5 or this Studio |
 | Mochi Enhanced | mochi / mochi | Enhanced 576x384 video animation, same five paired scenes | H.264 video player or Mochi/JaegerAnimation |
 | Mochi Live | mochi / nori_demo | Procedural face; smooth, eyes-only and pixel display modes | Jaeger Avatar browser runtime |
 | Mochi Portrait | mochi / jaeger_ai | Static image | Image player; not animated |
@@ -72,8 +73,12 @@ plays alongside only for comparison. **Procedural only** runs it on its own cloc
 | 4 | Spotlights, scare | Tired blinking |
 | 5 | Hearts & kiss | Drowsy, big yawn |
 
-Each clip is one module, `app/web/performances/mochi/<clip>.js`, registered in
-`performances/mochi-scenes.js` and built on the shared kit `mochi-face.js`.
+Each clip is authored in `avatars/mochi/assets/vector/source/mochi/<clip>.js`,
+registered by the adjacent `mochi-scenes.js` and built on `mochi-face.js`.
+`node scripts/build_mochi_vectors.mjs` compiles safe vector drawing data for the
+selectable **Mochi Classic Vector** representation and refreshes the Studio’s
+static copies. The comparison page also shows the actual pack data at 1440×936;
+the original videos remain unchanged.
 The clips are **idealized**, cleaner than the source drawing rather than traced
 from it:
 

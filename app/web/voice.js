@@ -133,10 +133,25 @@ export function analyze(x, sr = SR) {
 export function markLips(tr, marks) {
   tr.shut = new Float32Array(tr.open.length); tr.tuck = new Float32Array(tr.open.length);
   for (const [a, b, kind] of marks || []) {
+    if (kind !== 'p' && kind !== 'f') continue; // other timed poses are handled below
     const s = a - 0.015, e = Math.max(b, a + 0.05), ramp = 0.03, ch = kind === 'p' ? tr.shut : tr.tuck;   // lips move a little ahead of the sound
     for (let f = Math.max(0, Math.floor((s - ramp) / tr.hop)); f <= Math.min(ch.length - 1, (e + ramp) / tr.hop); f++) {
       const t = f * tr.hop, u = t < s ? (t - s + ramp) / ramp : t > e ? (e + ramp - t) / ramp : 1;
       ch[f] = Math.max(ch[f], 0.5 - 0.5 * Math.cos(Math.PI * sat(u)));
+    }
+  }
+  const poses={aa:[.9,.15,0],ee:[.4,.9,0],ih:[.45,.5,0],oh:[.65,0,.8],ou:[.3,0,1]};
+  const vowelMarks=(marks||[]).filter(m=>poses[m[2]]);
+  if(vowelMarks.length){
+    tr.vowels=Object.fromEntries(Object.keys(poses).map(k=>[k,new Float32Array(tr.open.length)]));
+    for(let f=0;f<tr.open.length;f++){
+      const t=f*tr.hop;
+      for(const [a,b,k] of vowelMarks)tr.vowels[k][f]=Math.max(tr.vowels[k][f],sat(Math.min((t-a+.035)/.035,(b+.035-t)/.035)));
+      const total=Object.values(tr.vowels).reduce((n,v)=>n+v[f],0);
+      if(!total||tr.energy[f]<.02)continue;
+      let wide=0,round=0;
+      for(const [k,p] of Object.entries(poses)){tr.vowels[k][f]/=Math.max(1,total);wide+=p[1]*tr.vowels[k][f];round+=p[2]*tr.vowels[k][f];}
+      tr.wide[f]=wide;tr.round[f]=round;
     }
   }
   return tr;

@@ -567,6 +567,7 @@ const queue = [];
 let reel = null, reelPaused = false, chatAbort = null;
 let spoken = '', runId = 0, running = false, owner = -1, pushEmotion = 'neutral', firstSoundAt = 0, lastLatency = null, sentAt = 0;
 function stopAll() {
+  faces[current.id]?.stop?.();
   unhold('she stops');
   if (queue.length || clip) logInput('stop', 'speech and motion cleared together');
   runId++; queue.length = 0; sceneHold = null;

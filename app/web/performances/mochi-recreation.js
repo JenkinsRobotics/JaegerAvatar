@@ -1,6 +1,8 @@
 import {AvatarStage} from '../kin/renderer.js';
 import {STANCE} from '../kin/motion.js';
 import {CLIPS,DURATION} from './mochi-scenes.js';
+import {drawVectorClip,validateVectorClip} from '../render-vector-clip.js';
+const vectors=validateVectorClip(await (await fetch('/packs/mochi/assets/vector/classic.json')).json());
 const $=id=>document.getElementById(id),video=$('reference'),stage=new AvatarStage($('stage'));
 const drawScene=(ctx,t,o)=>CLIPS[o.variant].draw(ctx,t,o);
 $('variant').replaceChildren(...Object.entries(CLIPS).map(([id,c])=>new Option(`Scene ${+id[5]+1}${id[7]==="0"?"":" alt"} · ${c.title}`,id)));
@@ -40,5 +42,6 @@ source();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(playing){time=$('solo').checked?Math.min(DURATION,time+dt):Math.min(DURATION,video.currentTime);if(time>=DURATION-.02||(!$('solo').checked&&video.ended))stop();}
  stage.targetTurn=+$('view').value;stage.update({...STANCE,faceMood:0,faceEnergy:1},dt,now/1000);
- drawScene($('flat').getContext('2d'),time,options());$('seek').value=time;$('time').textContent=time.toFixed(2)+' s';requestAnimationFrame(frame);
+ const vectorName=Object.keys(vectors.clips).find(name=>vectors.clips[name].source===$('variant').value);
+ drawVectorClip($('flat').getContext('2d'),vectors,vectorName,time);$('seek').value=time;$('time').textContent=time.toFixed(2)+' s';requestAnimationFrame(frame);
 }requestAnimationFrame(frame);

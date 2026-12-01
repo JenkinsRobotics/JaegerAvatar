@@ -78,9 +78,25 @@ does not imply a renderer is installed. The Python loader in
   `format: character/v1` preserves the existing render, expression, mouth, motion,
   mood and sprite-transition semantics without inventing a new playback engine.
   `format: avatar/rig-v1` now selects one of the application-owned `nori-vrm`,
-  `kin-vrm`, `nori-anime`, `nori-3d`, `nori-led`, `kin-momo`, `jaeger-head` or `jaeger-study` adapters.
+  `kin-vrm`, `nori-anime`, `nori-3d`, `nori-led`, `kin-momo`, `jaeger-head`, `vector-clip` or `jaeger-study` adapters.
+  `vector-clip` with preset `screen` reads pack-local `vector-clip/v1` JSON.
+  The asset contains viewbox dimensions, an allowlisted drawing-command table,
+  indexed drawings, and named timelines (`duration_s`, `fps`, frame indices).
+  It cannot import scripts or external resources. Named actions play once; Stop
+  returns to the first resting frame. Geometry scales to the output resolution;
+  the authored pose timing is preserved. Mochi Classic Vector is the first pack.
   `jaeger-head` has `2d`, `3d`, and `led` presets, sharing an animated face;
   `presentation.defaults.accent` supplies its six-digit hex accent color.
+  It requires a pack-local `render.asset` with `schema: vector-face-rig/v1`:
+  Jaeger's `rigs/mascot.json` owns silhouette paths, face bounds, palette,
+  eye geometry and mouth poses. The renderer interprets that data without
+  embedding the character artwork in the agent or engine. Historical built-in
+  rigs that predate this asset separation have not all been migrated yet.
+  Timed speech poses (aa/ee/ih/oh/ou, p/f closures, jaw and shape weights)
+  are common input. Sprite rows or clip choices can declare matching mouth
+  names, falling back to open/closed; procedural math scripts receive a live
+  `mouth_param` dictionary and `amplitude_param` without restarting their
+  animation. A pack remains responsible for drawing those controls.
   The latter selects one of 16 app-owned vector fan studies; see the
   [demo pack review](DEMO_PACK_REVIEW.md). A fixed
   preset allowlist prevents a pack from naming executable code. VRM assets remain

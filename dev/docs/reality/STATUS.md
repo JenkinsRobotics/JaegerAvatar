@@ -1,3 +1,45 @@
+# Mochi video recreation belongs to Mochi — December 1, 2026
+
+Mochi remains a separate avatar pack. Its v0.4 adds **Mochi Classic Vector**
+(`classic_vector`) alongside unchanged Classic and Enhanced video appearances.
+All ten existing procedural recreations now have canonical authoring source in
+`avatars/mochi/assets/vector/source/`; a reproducible builder compiles their
+geometry and pose timing into a 1.8 MB data-only vector asset. The generic
+Animation renderer interprets bounded drawing commands, without executing pack
+scripts or sampling video. Named actions play once, can be replaced/restarted,
+and return to rest on Stop. Output uses the common frame stream at the chosen
+resolution. The comparison page shows original, authored 3D and pack output.
+Original 24 fps performance timing is preserved; these clips are not live
+phoneme animation. The default video appearance and Jaeger's identity stay as
+before. Physical panel deployment is not included in this check.
+
+Verified: all ten compiled performances match the authored math at native size
+and 1440×936 (maximum mean channel error below 0.001/255 in sampled frames);
+play, seek, solo mode and mobile/desktop layouts exercised. 123 pack/application
+tests and 56 Node tests passed. Animation’s actual frame-stream action and Stop
+test passed. Original source-hash validation passed. Fresh dependency pins now
+select Agent `1e2b7d5`, Kokoro `29e3008` and Animation `26d2376`.
+
+# Jaeger speech rig and pack ownership — December 1, 2026
+
+Jaeger's canonical pack v0.5 now owns `rigs/mascot.json`: silhouette paths,
+palette, eye geometry and mouth pose mappings. All three mascot representations
+reference that asset. The Animation module interprets and renders it; Agent's
+export includes the same asset. Existing unrelated built-in rigs remain as
+before; moving those historical rig definitions into packs is still pending.
+
+The shared rig now responds quickly to timed vowels while smoothing continuous
+shapes; m/b/p closure and f/v tuck land without the emotion spring delay.
+Jaeger uses one continuous mouth/eye topology for 2D, 3D and screen output,
+with the face texture sized to the display up to 2K. The pack authors four-cubic
+vector contours for open oval eyes, happy arcs, sadness, anger, surprise,
+sleepiness, heart eyes/love and an evil smirk. Those contours interpolate
+through blinks, emotion transitions and speech; they are not fixed sprites.
+The accent also tints the face and its subtle glow. The Studio voice-track
+consumer understands Kokoro's new vowel marks and ignores unknown mark kinds.
+The embedded controller accepts the same atomic, expiring mouth controls as
+the Animation engine. Sprite, bitmap and procedural artwork remains pack data.
+
 # Jaeger Avatar runs on Jaeger Agent — December 1, 2026
 
 **Implemented and run today**
@@ -12,8 +54,8 @@
   with scripted replies: the page answered and listed 57 packs and 112 looks.
 - `.agent-venv` here now has Jaeger Agent and the animation module from their
   `dev` worktrees, and Playwright 1.62.0 for the hidden browser that draws
-  live looks. `requirements-agent.txt` pins Jaeger Agent `7633a7a` and
-  jaeger-animation `c21ddd0` for a fresh install; that fresh install was not tried.
+  live looks. `requirements-agent.txt` now pins Jaeger Agent `1e2b7d5`, Kokoro `29e3008` and
+  Animation `26d2376`; a full fresh environment install was not tried.
 
 **Not done**
 
