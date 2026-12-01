@@ -106,8 +106,8 @@ def handler(shop):
                 return self.json(*found)
             if method == "POST":
                 return self.json(404, {"error": "No such route"})
-            if path in SHARED or path.startswith("/app-shell/"):
-                self.path = "/" + SHARED.get(path, path.lstrip("/")); self.directory = str(THEME)
+            if path in SHARED:                             # the shell is this folder's own copy of NexusUI's (web/app-shell)
+                self.path = "/" + SHARED[path]; self.directory = str(THEME)
             super().do_GET()
 
         def do_GET(self):

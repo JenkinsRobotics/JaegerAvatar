@@ -5,9 +5,10 @@ html, body, #app { height: 100%; margin: 0; }
 .page.demo-page { height: 100%; min-height: 0; background: transparent; } .page[hidden] { display: none; }
 .dim, small { color: var(--muted, #8b93a7); }
 .bad { color: #e5a23c; } .good { color: var(--aether-color-ok, #4ec98a); }
-#page-packs { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
-.packs { min-height: 0; overflow-y: auto; padding: 14px; border-right: 1px solid var(--line); }
-#find { width: 100%; } #count { margin: 8px 2px; font-size: 12px; }
+#page-packs { display: grid; grid-template-columns: minmax(0, 1fr); }
+.packs { margin-top: 6px; }   /* in the Packs section's panel, which scrolls */
+#find { width: 100%; box-sizing: border-box; height: 32px; padding: 0 10px; font: 13px var(--aether-font-family); color: var(--aether-color-text); background: var(--aether-color-bg-control); border: 1px solid transparent; border-radius: var(--aether-radius-button, 8px); }
+#packs button { font: 13px var(--aether-font-family); color: var(--aether-color-text); border-radius: 6px; padding: 5px 8px; cursor: pointer; } #count { margin: 8px 2px; font-size: 12px; }
 #packs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 #packs button { width: 100%; text-align: left; background: transparent; border-color: transparent; display: flex; justify-content: space-between; gap: 8px; }
 #packs button:hover { background: var(--aether-color-bg-hover); } #packs button[aria-current=true] { background: var(--aether-color-bg-selected); color: var(--aether-color-text-on-selected); }
