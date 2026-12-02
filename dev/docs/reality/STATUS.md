@@ -2,7 +2,7 @@
 
 Published on `master` and tagged `v0.4.0`; the previous release there was 0.2.0.
 It carries the work recorded below since then: packs in `avatars/` (58 packs,
-117 looks), the app as Jaeger Agent 1.6.0's desktop started on this repository,
+117 looks), the app as Jaeger Agent 1.6.1's desktop started on this repository,
 the Packs space, and pushing packs to Jaeger Agent. README and the project
 website describe this release. It is a source release: no desktop installer.
 Checks run for the release: `scripts/check_site.py`, `git diff --check`, the
@@ -19,11 +19,12 @@ The Agent pin is the 1.5.1 release (`29f50b6`, tag `v1.5.1`), which adds
 repository changes `run.sh`, its test, the pin and these documents. The Packs
 space (`--packs`) and the older Studio (`--studio`) are unchanged.
 
-# Agent 1.6.0 pin — December 2, 2026
+# Agent 1.6.1 pin — December 2, 2026
 
-The Agent pin is now the 1.6.0 release (`62b6c05`, tag `v1.6.0`). `run.sh` is unchanged: the same
-`--project` and `--title` options. Reinstalled into `.agent-venv`; checks are
-listed in this commit's message.
+The Agent pin is the 1.6.1 release (`0bcdea1`, tag `v1.6.1`), which adds
+installing a release from Settings > Updates. That button is for a packaged
+install; this app is updated by changing the pin in `requirements-agent.txt`.
+`run.sh` is unchanged. Reinstalled into `.agent-venv`.
 
 # Agent 1.5.0 and companion release pins — December 2, 2026
 
