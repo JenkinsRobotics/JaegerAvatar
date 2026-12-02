@@ -23,7 +23,8 @@ STUDIO = ['python3 -m venv .venv', 'python -m pip install -r requirements-app.tx
 
 
 class RunScriptTest(unittest.TestCase):
-    """./run.sh is the app (Jaeger Agent's launcher on this repository), --packs the Packs space, --studio the older Studio."""
+    """./run.sh is the app (Jaeger Agent's desktop on this repository), --body the agent in a body with no desktop,
+    --packs the Packs space, --studio the older Studio."""
 
     def run_sh(self, *args, pythons=('python3', 'python3.12'), fail='', again=False, ok=True):
         """Run run.sh in an empty folder with stub Pythons; returns (what was called, stderr)."""
@@ -40,12 +41,18 @@ class RunScriptTest(unittest.TestCase):
         return (log.read_text().splitlines() if log.exists() else []), done.stderr
 
     def launcher(self, *more):
-        return ' '.join(['python -m jaeger_agent.body.launcher --project', str(self.dir), '--state-dir .jaeger-avatar', *more])
+        return ' '.join(['python -m jaeger_agent.ui.desktop --project', str(self.dir),
+                         '--state-dir', str(self.dir / '.jaeger-avatar/agent'), '--port 8796', *more])
 
     # the app
     def test_a_fresh_checkout_gets_the_agent_and_its_browser_then_starts_the_app(self):
-        calls, _ = self.run_sh('--avatar', 'vita')
-        self.assertEqual(calls, AGENT + [self.launcher('--avatar vita')])
+        calls, _ = self.run_sh('--page', 'avatars')
+        self.assertEqual(calls, AGENT + [self.launcher('--page avatars')])
+
+    def test_body_runs_the_agent_in_a_body_with_no_desktop(self):
+        self.run_sh()
+        self.assertEqual(self.run_sh('--body', '--avatar', 'vita', again=True)[0],
+                         [f'python -m jaeger_agent.body.launcher --project {self.dir} --state-dir .jaeger-avatar --avatar vita'])
 
     def test_a_second_run_installs_nothing(self):
         self.run_sh()

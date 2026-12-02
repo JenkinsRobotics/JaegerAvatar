@@ -11,19 +11,23 @@ the prepared Singer A performance.
 ## Run
 
 ```sh
-./run.sh                 # the app: Jaeger Agent in an avatar from avatars/
+./run.sh                 # the app: Jaeger Agent's desktop app on the packs in avatars/
+./run.sh --body          # the agent in a body with no desktop, for scripted runs
 ./run.sh --packs         # the Packs space: how a pack works, its assets, a preview window, editing, checks
 ./run.sh --studio        # the older Studio (see below)
 ```
 
-**The app** (since December 1, 2026) is Jaeger Agent's own launcher and screen,
-pointed at this repository: the same thing a robot such as Mochi runs, without
-the robot. Home (the avatar, her state, chat), Outputs (virtual players and a
-virtual panel), Perform, Avatar library, Assets, Editors, System and Settings
-come from Jaeger Agent. This repository supplies the packs (`avatars/`) and
-its settings (`avatar.toml`). `./run.sh --avatar PACK[/LOOK]` picks the avatar;
-`--help` lists the rest. Checked December 1 with the real agent: Vita, from her
-pack, answered one typed line. The window itself was not opened in that check.
+**The app** (since December 2, 2026) is Jaeger Agent 1.5.0's desktop app,
+started on this repository (`jaeger_agent.ui.desktop --project`): the same
+application as Jaeger Agent's own, with every page it has (Chat with saved
+chats and tabs, Agent space, Scheduled, Customize, Animatronics, Robot, Avatar
+and Settings). Its Avatar and Robot pages show this repository's packs
+(`avatars/`), so a pack being developed here can be worn, demonstrated in Pack
+demo and sent to display windows before it is pushed to Jaeger Agent. It keeps
+its own state in `.jaeger-avatar/agent` and its own port (8796), apart from an
+installed Jaeger Agent. The first run wears the avatar `avatar.toml` names;
+after that it is chosen in the app. `./run.sh --body` is the earlier launcher
+(the robot pages only; `--avatar PACK[/LOOK]`, `--help` lists the rest).
 
 **The Packs space** (December 2, 2026) is what this application has that a
 robot does not. Choose a pack and it shows, in sub-tabs: *How it works* (who the

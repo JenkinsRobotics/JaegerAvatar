@@ -1,3 +1,15 @@
+# The app is Jaeger Agent's full desktop — December 2, 2026
+
+`./run.sh` now starts `jaeger_agent.ui.desktop --project` on this repository
+(port 8796, state in `.jaeger-avatar/agent`) in place of the body launcher,
+whose screen had the robot pages only: no saved chats, tabs, Agent space,
+Customize or Settings pages. `--body` keeps that launcher for scripted runs.
+The Agent pin moves from the 1.5.0 release commit to `8f637cf` on Agent `dev`,
+the commit that adds `--project`; it is 1.5.0 plus that option and a window-drag
+fix, and is not itself a tagged release. Implemented in JaegerAgent; this
+repository changes `run.sh`, its test, the pin and these documents. The Packs
+space (`--packs`) and the older Studio (`--studio`) are unchanged.
+
 # Agent 1.5.0 and companion release pins — December 2, 2026
 
 The development launcher now pins the released Agent 1.5.0, Animation 0.8.0,

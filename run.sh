@@ -1,8 +1,10 @@
 #!/bin/sh
 # Jaeger Avatar.
-#   ./run.sh              the app: Jaeger Agent in an avatar from avatars/, on the shared screen (what a robot runs,
-#                         without the robot). Flags are Jaeger Agent's launcher's: --avatar PACK[/LOOK], --tools full|short,
-#                         --mute, --no-mic, --browser, --no-window, --help.
+#   ./run.sh              the app: Jaeger Agent's desktop app on this repository's packs (avatars/), assets and
+#                         settings. Flags are the desktop's (--page NAME, --rich-tui, --help). Its state is kept in
+#                         .jaeger-avatar/agent and it uses port 8796, so Jaeger Agent's own app can run beside it.
+#   ./run.sh --body       the agent in a body with no desktop around it, for scripted runs. Flags follow --body
+#                         (--avatar PACK[/LOOK], --tools full|short, --mute, --no-mic, --browser, --no-window, --help).
 #   ./run.sh --packs      the Packs space: how each pack works, its assets, a preview window, editing and checks.
 #                         Every look in it is drawn by the animation module; no agent runs. Flags follow --packs
 #                         (--port, --browser, --no-window).
@@ -31,9 +33,13 @@ if [ "${1:-}" = "--packs" ]; then
   shift; agent_env || exit 1
   exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_avatar.workshop "$@"
 fi
+if [ "${1:-}" = "--body" ]; then
+  shift; agent_env || exit 1
+  exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_agent.body.launcher --project "$PWD" --state-dir .jaeger-avatar "$@"
+fi
 if [ "${1:-}" != "--studio" ]; then
   agent_env || exit 1
-  exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_agent.body.launcher --project "$PWD" --state-dir .jaeger-avatar "$@"
+  exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_agent.ui.desktop --project "$PWD" --state-dir "$PWD/.jaeger-avatar/agent" --port 8796 "$@"
 fi
 
 shift
