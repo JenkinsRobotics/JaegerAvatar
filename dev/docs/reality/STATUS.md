@@ -1,3 +1,17 @@
+# Agent 1.5.0 and companion release pins — December 2, 2026
+
+The development launcher now pins the released Agent 1.5.0, Animation 0.8.0,
+Kokoro TTS 0.16.0 and Whisper STT 0.15.0 commits. Each release is published on
+its repository's default `master` branch with an annotated version tag. The
+JaegerOS pin is unchanged; Omni training work is excluded. Hardware 0.2.0 is a
+separate module release and is not added as a launcher dependency.
+
+This only updates supported dependency references; no character pack data,
+runtime implementation or application release version changes here. Release
+validation includes 1,014 Agent tests from an installed wheel, companion module
+suites and clean wheel/resource checks. Existing hardware/model qualification
+limits still apply. Avatar site and whitespace checks pass.
+
 # Whole-avatar selection and shared desktop workflows — December 1, 2026
 
 Agent now pins `cf43325`. Selecting an avatar applies its saved character profile,
