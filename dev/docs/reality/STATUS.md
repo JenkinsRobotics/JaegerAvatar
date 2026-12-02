@@ -1,3 +1,18 @@
+# Additional Agent desktop surfaces — December 1, 2026
+
+The Agent dependency now pins `f94242c`. It adds a Lilith-inspired compact
+menu and a separate Floating Input window alongside Classic, Nexus and Quick
+Ask. The popup uses shared model, tool/permission, speaking, dictation and voice
+controls, supports new/current conversations and slash commands, and has no
+manual input resize/drag handles. Agent owns the implementation; Avatar embeds
+no duplicate desktop code or inference runtime.
+
+Agent checks passed: 60 targeted Python tests, 61 UI unit tests, 14 browser
+scenarios, build/typecheck and native tray/popup/model-picker inspection.
+Voice request wiring and recording cleanup were tested with controlled responses;
+audio hardware quality and a clean remote install were not qualified. Global
+shortcuts still require macOS permissions. These remain local development commits.
+
 # Native Agent visibility fix — December 1, 2026
 
 The Agent dependency now pins `f9a477f`, fixing the development macOS app's menu
