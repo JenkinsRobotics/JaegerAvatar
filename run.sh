@@ -39,7 +39,7 @@ if [ "${1:-}" = "--body" ]; then
 fi
 if [ "${1:-}" != "--studio" ]; then
   agent_env || exit 1
-  exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_agent.ui.desktop --project "$PWD" --state-dir "$PWD/.jaeger-avatar/agent" --port 8796 "$@"
+  exec "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_agent.ui.desktop --project "$PWD" --state-dir "$PWD/.jaeger-avatar/agent" --port 8796 --title "Jaeger Avatar" "$@"
 fi
 
 shift

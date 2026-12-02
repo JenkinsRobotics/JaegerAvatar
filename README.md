@@ -17,7 +17,7 @@ the prepared Singer A performance.
 ./run.sh --studio        # the older Studio (see below)
 ```
 
-**The app** (since December 2, 2026) is Jaeger Agent 1.5.0's desktop app,
+**The app** (since December 2, 2026) is Jaeger Agent 1.5.1's desktop app,
 started on this repository (`jaeger_agent.ui.desktop --project`): the same
 application as Jaeger Agent's own, with every page it has (Chat with saved
 chats and tabs, Agent space, Scheduled, Customize, Animatronics, Robot, Avatar
@@ -25,7 +25,7 @@ and Settings). Its Avatar and Robot pages show this repository's packs
 (`avatars/`), so a pack being developed here can be worn, demonstrated in Pack
 demo and sent to display windows before it is pushed to Jaeger Agent. It keeps
 its own state in `.jaeger-avatar/agent` and its own port (8796), apart from an
-installed Jaeger Agent. The first run wears the avatar `avatar.toml` names;
+installed Jaeger Agent, and its windows are titled Jaeger Avatar. The first run wears the avatar `avatar.toml` names;
 after that it is chosen in the app. `./run.sh --body` is the earlier launcher
 (the robot pages only; `--avatar PACK[/LOOK]`, `--help` lists the rest).
 

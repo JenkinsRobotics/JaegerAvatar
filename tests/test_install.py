@@ -42,7 +42,7 @@ class RunScriptTest(unittest.TestCase):
 
     def launcher(self, *more):
         return ' '.join(['python -m jaeger_agent.ui.desktop --project', str(self.dir),
-                         '--state-dir', str(self.dir / '.jaeger-avatar/agent'), '--port 8796', *more])
+                         '--state-dir', str(self.dir / '.jaeger-avatar/agent'), '--port 8796', '--title Jaeger Avatar', *more])
 
     # the app
     def test_a_fresh_checkout_gets_the_agent_and_its_browser_then_starts_the_app(self):

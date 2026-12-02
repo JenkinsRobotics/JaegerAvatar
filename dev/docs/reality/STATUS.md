@@ -4,9 +4,8 @@
 (port 8796, state in `.jaeger-avatar/agent`) in place of the body launcher,
 whose screen had the robot pages only: no saved chats, tabs, Agent space,
 Customize or Settings pages. `--body` keeps that launcher for scripted runs.
-The Agent pin moves from the 1.5.0 release commit to `8f637cf` on Agent `dev`,
-the commit that adds `--project`; it is 1.5.0 plus that option and a window-drag
-fix, and is not itself a tagged release. Implemented in JaegerAgent; this
+The Agent pin is the 1.5.1 release (`29f50b6`, tag `v1.5.1`), which adds
+`--project` and `--title`; the app's windows are titled Jaeger Avatar. Implemented in JaegerAgent; this
 repository changes `run.sh`, its test, the pin and these documents. The Packs
 space (`--packs`) and the older Studio (`--studio`) are unchanged.
 
