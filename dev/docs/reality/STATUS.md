@@ -1,3 +1,17 @@
+# Portrait cards and dedicated Character navigation — December 1, 2026
+
+Agent now pins `75f56fe`. Avatar library uses larger portrait cards with character
+roles, authored traits, version, activation state and direct actions. Character
+has its own Avatar sidebar entry beside Avatar library, Pack demo and Assets,
+with a character picker and separate per-pack draft recovery. Existing list view,
+Details, editing panels and activation behavior remain available.
+
+Implementation remains in the shared Agent desktop; this repository only updates
+its dependency pin. No canonical avatar data, assets or runtime settings changed.
+Agent validation passed: 19 pack/authoring checks, 62 UI unit tests, six real-server
+browser workflows and production build/typecheck. Desktop/narrow and dark/light
+layouts were inspected. Avatar site and diff checks passed.
+
 # Character workspace in the shared desktop — December 1, 2026
 
 Agent now pins `96e7b58`. Avatar library cards and rows expose **Open character**,
