@@ -1,3 +1,24 @@
+# Whole-avatar selection and shared desktop workflows — December 1, 2026
+
+Agent now pins `cf43325`. Selecting an avatar applies its saved character profile,
+traits, preferred voice and appearance together. Temporary selection and startup
+default are separate, including the chosen profile. Private memory, conversations,
+credentials, tool permissions and model choice remain owned by the runtime instance.
+No canonical pack data or provenance snapshots were changed.
+
+The shared Agent desktop now connects the existing staged Deep Think runner to
+its primary queue, with saved plans, receipt verification, bounded retry, cancellation,
+optional idle scheduling and model restoration. It also adds validated instance
+archive/import/restore on next launch, scoped Home Assistant/fal integration setup,
+and recovery of its owned backend after an unexpected exit. Deep sleep and a full
+autonomous training lifecycle remain separate work.
+
+Implementation stays in JaegerAgent; this repository only updates the supported
+dependency pin. Validation there passed 1,013 full-suite Python checks, additional
+subprocess recovery/archive checks, 62 UI unit tests, 25 distinct browser workflows,
+production build/typecheck and focused lint/diff checks. No live device actions or
+paid generations were performed. Avatar site and diff checks passed.
+
 # Portrait cards and dedicated Character navigation — December 1, 2026
 
 Agent now pins `75f56fe`. Avatar library uses larger portrait cards with character
