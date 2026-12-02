@@ -1,3 +1,10 @@
+# Compact floating input — December 1, 2026
+
+Agent now pins `a7ed8fc`. The floating input omits its extra shortcut/status row
+and keeps the message field plus shared model/voice/access controls. Native
+height adapts to the smaller layout. Four browser checks, three focused Python
+tests and Agent's production build passed; Avatar's site and diff checks passed.
+
 # Additional Agent desktop surfaces — December 1, 2026
 
 The Agent dependency now pins `f94242c`. It adds a Lilith-inspired compact
