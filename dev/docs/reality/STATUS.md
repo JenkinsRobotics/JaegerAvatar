@@ -1,3 +1,20 @@
+# Pill-Bot pack — December 1, 2026
+
+`avatars/pill_bot` is a separate avatar/v1 pack imported from the published
+JaegerAI Nexus baseline 822a3437d4bb. It owns its capsule geometry/style JSON,
+four appearances (Obsidian, Pearl, Ceramic, face-only Screen), clock/appearance
+actions, card and hashed original source/license snapshots. The library now has
+58 packs / 117 looks. Square Jaeger remains the default and Mochi stays separate.
+
+Rendering is owned by JaegerAnimation 0.7.0 through the existing body/stream
+contract. The supported Packs space and Jaeger Agent can play it; the retired
+Studio does not receive another renderer copy and labels these looks accordingly.
+The source capsule is shaded vector Canvas with simulated depth, not a 3D mesh.
+Agent's official bundled copy was synchronized explicitly. Requirements now pin
+Agent `435741b` and Animation `02a4e95` from this change. Pack validation,
+144 Avatar tests, four live renderer variants and the Agent chat switching flow
+passed. No clean installation or physical LED device was qualified in this pass.
+
 # Agent desktop dependency update — December 1, 2026
 
 `requirements-agent.txt` pins Agent dev `87ddfc7`: the shared launcher includes

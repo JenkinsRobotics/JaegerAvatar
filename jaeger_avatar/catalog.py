@@ -76,6 +76,8 @@ def catalog(root=ROOT):
                 entry.update(status='Screen look', screen={k: look[k] for k in ('renderer', 'displays', 'style')})
             if rep['format'] == 'avatar/rig-v1':
                 entry.update(supported=True, status='Live rig')
+                if adapter == 'pillbot':
+                    entry.update(supported=False, status='Live in Packs space / Jaeger Agent')
             reps.append(entry)
         profiles = []
         for key, profile in pack['profiles'].items():

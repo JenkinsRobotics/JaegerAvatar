@@ -78,7 +78,13 @@ does not imply a renderer is installed. The Python loader in
   `format: character/v1` preserves the existing render, expression, mouth, motion,
   mood and sprite-transition semantics without inventing a new playback engine.
   `format: avatar/rig-v1` now selects one of the application-owned `nori-vrm`,
-  `kin-vrm`, `nori-anime`, `nori-3d`, `nori-led`, `kin-momo`, `jaeger-head`, `vector-clip` or `jaeger-study` adapters.
+  `kin-vrm`, `nori-anime`, `nori-3d`, `nori-led`, `kin-momo`, `jaeger-head`, `pillbot`, `vector-clip` or `jaeger-study` adapters.
+  `pillbot` selects `obsidian`, `pearl`, `ceramic` or `screen` and requires a
+  pack-local `capsule-face-rig/v1` JSON asset. It contains 1024-unit geometry,
+  bounded palette/style settings, variants and clock/style/reset actions. The
+  trusted JaegerAnimation adapter owns the painter, not executable pack scripts.
+  Full views retain the Nexus simulated-depth capsule; screen omits its shell
+  and ambient stage. Source snapshots are provenance, never loaded as code.
   `vector-clip` with preset `screen` reads pack-local `vector-clip/v1` JSON.
   The asset contains viewbox dimensions, an allowlisted drawing-command table,
   indexed drawings, and named timelines (`duration_s`, `fps`, frame indices).

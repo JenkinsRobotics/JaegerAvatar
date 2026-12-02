@@ -344,6 +344,14 @@
       ]
     },
     {
+      "avatar": "pill_bot",
+      "name": "Pill-Bot",
+      "manifest": "pill_bot/avatar.yaml",
+      "sources": [
+        "jaeger_ai"
+      ]
+    },
+    {
       "avatar": "pip",
       "name": "Pip",
       "manifest": "pip/avatar.yaml",

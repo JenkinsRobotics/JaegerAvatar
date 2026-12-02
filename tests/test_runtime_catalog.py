@@ -19,10 +19,12 @@ class RuntimeCatalogTests(unittest.TestCase):
             self.assertTrue(rows[0]['error'])
             self.assertEqual(rows[0]['representations'],[])
     def test_live_characters_and_existing_library_coexist(self):
-        rows=catalog();self.assertEqual(len(rows),57)
+        rows=catalog();self.assertEqual(len(rows),58)
         live=[(p,r) for p in rows for r in p['representations'] if r['status']=='Live rig']
         # Every pack has a rig; the original demo rigs plus omni_core (Jaeger) are featured, the rest live in the library.
-        self.assertEqual({p['id'] for p,r in live},{p['id'] for p in rows})
+        self.assertEqual({p['id'] for p,r in live},{p['id'] for p in rows} - {'pill_bot'})
+        pill = next(p for p in rows if p['id'] == 'pill_bot')
+        self.assertTrue(all(not r['supported'] and r['status'] == 'Live in Packs space / Jaeger Agent' for r in pill['representations']))
         featured=[(p,r) for p,r in live if not r['defaults'].get('library')]
         self.assertEqual(len(featured),15)
         self.assertEqual({p['id'] for p,r in featured},{'vita','mochi','vee','nori','ace','sol','pip','bo','rook','maya','momo','aster','jp01','omni_core'})

@@ -42,7 +42,7 @@ class ImportedCatalogTests(unittest.TestCase):
             self.assertEqual(load_pack((CATALOG / row["manifest"]).parent)["avatar"], row["avatar"])
         counts = {key: sum(key in p["sources"] for p in self.packs)
                   for key in ("mochi", "jaeger_ai", "jaeger_agent")}
-        self.assertEqual(counts, {"mochi": 18, "jaeger_ai": 20, "jaeger_agent": 1})
+        self.assertEqual(counts, {"mochi": 18, "jaeger_ai": 21, "jaeger_agent": 1})
 
     def test_shared_avatars_preserve_independent_personas_and_faces(self):
         for identifier in ("mochi", "tars", "glados", "hal_9000"):
