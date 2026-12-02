@@ -1,3 +1,13 @@
+# Release 0.4.0 — December 2, 2026
+
+Published on `master` and tagged `v0.4.0`; the previous release there was 0.2.0.
+It carries the work recorded below since then: packs in `avatars/` (58 packs,
+117 looks), the app as Jaeger Agent 1.5.1's desktop started on this repository,
+the Packs space, and pushing packs to Jaeger Agent. README and the project
+website describe this release. It is a source release: no desktop installer.
+Checks run for the release: `scripts/check_site.py`, `git diff --check`, the
+pack validator and the unit tests (results in the release commit message).
+
 # The app is Jaeger Agent's full desktop — December 2, 2026
 
 `./run.sh` now starts `jaeger_agent.ui.desktop --project` on this repository

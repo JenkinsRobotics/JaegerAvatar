@@ -2,11 +2,15 @@
 <p align="center"><strong>A character, a voice, a place to perform.</strong></p>
 <p align="center"><a href="https://jenkinsrobotics.github.io/JaegerAvatar/">Project website</a> · <a href="dev/docs/reality/STATUS.md">Current status</a> · <a href="dev/docs/vision/ARCHITECTURE.md">Architecture</a></p>
 
-Jaeger Avatar now runs locally, built on **Nori's app, rig and presentation**.
-Conversation sits beside the character. Perform, change expressions, play the
-narrated reel, record a performance, or open a transparent/green output window.
-KIN contributes Momo, the softer Vita appearance, optional vowel lip sync and
-the prepared Singer A performance.
+**Release 0.4.0** (December 2, 2026). The release branch is `master`; ongoing work uses `dev`.
+
+Jaeger Avatar is the application for developing and testing avatar packs: 58
+packs and 117 looks in `avatars/`. It opens **Jaeger Agent 1.5.1's desktop app**
+on those packs, so any of them can be worn, talked with and shown on display
+windows, and it adds the **Packs space**: tools for seeing how a pack works,
+previewing every look, browsing assets and editing a pack with checks. Packs
+developed here are sent to Jaeger Agent, which ships the official ones. It runs
+from source; there is no desktop installer.
 
 ## Run
 
