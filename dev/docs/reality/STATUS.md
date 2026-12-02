@@ -1,3 +1,19 @@
+# Shared Agent import completion — December 1, 2026
+
+The supported Agent dependency now pins `ca2ea51`. Pill-Bot remains bundled;
+Agent's body launcher now composes the standard shell, chat and Activity UI
+through its existing worker contracts. New chat switches that worker to a fresh
+session. Standalone model discovery/downloads, scoped terminal approval and
+host-owned integration/identity services were repaired in Agent, with no runtime
+or renderer copied into Avatar. Animation remains pinned to `02a4e95`.
+
+Agent validation: 975 Python tests, 56 UI unit tests and 27 distinct browser
+scenarios passed; the native app restarted ready on local Gemma with its settings
+fingerprint unchanged and its menu initialized. Optional backend parity gaps and
+physical/deployment qualification remain recorded in Agent's
+`docs/jaeger_ai_parity_review_20261201.md`. This pin does not claim a clean remote
+installation of these local commits.
+
 # Pill-Bot pack — December 1, 2026
 
 `avatars/pill_bot` is a separate avatar/v1 pack imported from the published
