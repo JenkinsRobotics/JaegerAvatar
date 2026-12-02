@@ -21,8 +21,7 @@ space (`--packs`) and the older Studio (`--studio`) are unchanged.
 
 # Agent 1.6.0 pin — December 2, 2026
 
-The Agent pin is now the 1.6.0 release (`62b6c05` on its `master`; it has no
-tag yet, so the pin is the commit). `run.sh` is unchanged: the same
+The Agent pin is now the 1.6.0 release (`62b6c05`, tag `v1.6.0`). `run.sh` is unchanged: the same
 `--project` and `--title` options. Reinstalled into `.agent-venv`; checks are
 listed in this commit's message.
 
