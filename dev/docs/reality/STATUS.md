@@ -1,3 +1,14 @@
+# Native Agent visibility fix — December 1, 2026
+
+The Agent dependency now pins `f9a477f`, fixing the development macOS app's menu
+registration and window reopening. Agent owns the native launcher, menu health
+and window activation; no desktop implementation is copied into Avatar.
+Its installed bundle now has its own native executable and ad-hoc signature.
+The tray icon/control center and hidden/minimized window recovery were verified
+on this Mac, with local Gemma ready. Agent's 28 focused checks and Avatar's site
+check passed. This does not qualify a fresh remote installation or a notarized
+release; the pins refer to local development commits.
+
 # Shared Agent import completion — December 1, 2026
 
 The supported Agent dependency now pins `ca2ea51`. Pill-Bot remains bundled;
