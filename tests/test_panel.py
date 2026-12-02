@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import Mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -15,6 +16,18 @@ from jaeger_avatar.embedded import Controller
 from jaeger_avatar.embedded.panel import Panel
 
 MANIFEST = {'avatar': 'jp01', 'capabilities': {'emotions': ['neutral', 'love'], 'reactions': ['blink']}}
+
+
+class PanelCloseTest(unittest.TestCase):
+    def test_exited_renderer_with_buffered_stdin_still_releases_other_pipes(self):
+        panel = Panel.__new__(Panel)
+        panel.process = Mock()
+        panel.process.poll.return_value = 0
+        panel.process.stdin.close.side_effect = BrokenPipeError()
+        panel.close()
+        panel.process.stdout.close.assert_called_once()
+        panel.process.stderr.close.assert_called_once()
+        panel.process.terminate.assert_not_called()
 
 
 @unittest.skipUnless(shutil.which('node'), 'the face program runs on Node')

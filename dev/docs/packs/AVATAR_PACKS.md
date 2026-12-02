@@ -9,12 +9,15 @@ definitions and assets already present in Mochi, JaegerAI and JaegerAgent.
 Implemented: seed import, independent persona/appearance variants, source
 provenance, local-reference resolution, validation and a repository-local CLI.
 Implemented runtime: live rigs, image/video appearances and explicit persona selection.
-Planned: visual pack authoring and adoption by existing apps.
+Implemented in the shared Agent desktop: character/profile editing, grouped traits,
+voice defaults, asset browsing, validated appearance parameters, activation and
+interactive previews. Full visual asset/rig authoring and broader consumer adoption
+remain planned. Root `avatar.yaml` is edited with backups; source snapshots stay unchanged.
 This change does not replace the existing apps' loaders or delete their packs.
 
 | Owner | Responsibility |
 | --- | --- |
-| Jaeger Avatar | Pack contract, canonical library, import tooling and future editor. |
+| Jaeger Avatar | Pack contract, canonical library and import tooling; character editing is exposed through the shared Agent UI. |
 | JaegerAI / Mochi | Consumer integrations; their current `character/v1` loaders continue until migrated. |
 | JaegerAgent | Agent execution and host-facing persona input, independent of visual assets. |
 | Runtime host | Live identity policy, conversation, private memory, model config and permissions. |

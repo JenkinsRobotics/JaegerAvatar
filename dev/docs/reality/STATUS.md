@@ -1,3 +1,27 @@
+# Character workspace in the shared desktop — December 1, 2026
+
+Agent now pins `96e7b58`. Avatar library cards and rows expose **Open character**,
+with Overview, Character, Traits, Looks & controls, Assets and Pack settings.
+The shared UI reads existing persona profiles and edits the canonical avatar.yaml:
+identity, narrative, voice preferences, traits, defaults and appearance parameters.
+It validates drafts through the animation module, preserves source assets and
+provenance, retains backups and rejects stale saves. No Agent implementation or
+renderer is copied into this repository.
+
+Activation saves the appearance for the next launch. Persona application is an
+explicit separate action and retains Operator's conversation and permissions.
+Independent previews reuse existing players; unsaved drafts survive section
+navigation. Full asset/rig creation is outside this character editor.
+
+The review also found a pre-existing panel shutdown race: closing buffered stdin
+after the renderer exited could raise BrokenPipeError and skip the remaining pipe
+cleanup. That cleanup now tolerates the exited child, with a regression test.
+
+Validation: 58 packs / 65 profiles / 117 representations, 145 Avatar tests,
+Agent's 80 focused Python checks, 62 UI unit tests and four browser workflows.
+Build/typecheck, site and diff checks passed. No voice-quality or clean remote
+installation qualification is claimed; these are local development commits.
+
 # Compact floating input — December 1, 2026
 
 Agent now pins `a7ed8fc`. The floating input omits its extra shortcut/status row

@@ -51,4 +51,9 @@ class Panel:
             self.process.terminate()
             self.process.wait(5)
         for pipe in (self.process.stdin, self.process.stdout, self.process.stderr):
-            pipe.close()
+            try:
+                pipe.close()
+            except BrokenPipeError:
+                # stdin.close() may flush a final buffered pose after terminate.
+                # The child has exited; still release stdout and stderr.
+                pass
