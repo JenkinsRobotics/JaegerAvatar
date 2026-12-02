@@ -1,106 +1,682 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jaeger Avatar — Give your agent a face</title>
-  <meta name="description" content="An open-source character application in development. Create and customize animated AI characters, with a local JaegerAgent host and planned JaegerAI integration.">
-  <meta name="theme-color" content="#0a0e14">
-  <meta property="og:title" content="Jaeger Avatar — Give your agent a face">
-  <meta property="og:description" content="Create a character. Give it a voice. Bring it to life. Explore the direction of Jaeger Avatar, an open-source application in early development.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://jenkinsrobotics.github.io/JaegerAvatar/">
-  <link rel="canonical" href="https://jenkinsrobotics.github.io/JaegerAvatar/">
-  <link rel="icon" type="image/svg+xml" href="assets/avatar-mark.svg">
-  <link rel="stylesheet" href="assets/site.css">
-  <script src="assets/site.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Jaeger Avatar — the standalone application for developing and testing avatar packs. It opens Jaeger Agent's desktop app on its own 58 packs, and adds tools for inspecting, previewing and editing them. Part of the Jaeger ecosystem.">
+<meta property="og:title" content="Jaeger Avatar — develop and test avatar packs">
+<meta property="og:description" content="Jaeger Avatar is the standalone application for developing and testing avatar packs. It opens Jaeger Agent's desktop app on its own 58 packs, and adds tools for inspecting, previewing and editing them.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d1117">
+<title>Jaeger Avatar — develop and test avatar packs</title>
+<link rel="icon" type="image/png" href="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png">
+<style>
+  /* ── Palette + design system CLONED from JROS-site/index.html ──
+     Same tokens, same section/nav/hero/feature/roadmap/footer
+     patterns. See gh-pages/SITE.md for what to touch per-repo. ── */
+  :root {
+    --bg:        #0a0e14;
+    --bg2:       #0d1117;
+    --panel:     #11161d;
+    --panel2:    #161b22;
+    --fg:        #c9d1d9;
+    --heading:   #f0f6fc;
+    --muted:     #8b949e;
+    --border:    #21262d;
+    --border2:   #30363d;
+    --accent:    #58a6ff;
+    --accent2:   #79c0ff;
+    --accent3:   #1f6feb;
+    --glow:      rgba(88, 166, 255, 0.18);
+    --green:     #3fb950;
+    --warn:      #d29922;
+    --red:       #f85149;
+    --radius:    10px;
+    --mono:      'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans:      -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+
+  body {
+    margin: 0;
+    color: var(--fg);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1200px 600px at 80% -15%, rgba(88,166,255,0.16), transparent 60%),
+      radial-gradient(900px 600px at -5% 5%, rgba(31,111,235,0.18), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent2); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  code.inline {
+    background: var(--panel); padding: 1px 6px; border-radius: 4px;
+    border: 1px solid var(--border); font-family: var(--mono);
+    font-size: 13px; color: var(--accent2);
+  }
+
+  .hero, section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 0;
+    position: relative;
+  }
+  section:nth-of-type(odd) {
+    background-color: var(--bg2);
+    background-image: radial-gradient(circle, rgba(88,166,255,0.05) 1px, transparent 1.4px);
+    background-size: 28px 28px;
+  }
+  section:nth-of-type(even) {
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, rgba(88,166,255,0.04) 1px, transparent 1.4px);
+    background-size: 28px 28px;
+  }
+
+  .hero, section { opacity: 0; transform: translateY(24px); transition: opacity .65s cubic-bezier(.2,.7,.2,1), transform .65s cubic-bezier(.2,.7,.2,1); }
+  .hero.in, section.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero, section { opacity: 1 !important; transform: none !important; transition: none; }
+    .feature { opacity: 1 !important; transform: none !important; }
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: rgba(10, 14, 20, 0.86);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--heading); letter-spacing: -0.01em; }
+  .brand-logo { flex-shrink: 0; border-radius: 6px; filter: drop-shadow(0 0 8px var(--glow)); }
+  .nav-links { display: flex; align-items: center; gap: 24px; }
+  .nav-links a { color: var(--muted); font-size: 14px; font-weight: 500; transition: color 0.15s ease; }
+  .nav-links a:hover { color: var(--fg); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-radius: var(--radius); font-weight: 600; font-size: 14px;
+    border: 1px solid var(--border2); color: var(--fg); background: var(--panel);
+    transition: transform .12s ease, border-color .15s ease, background .15s ease;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent2); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color: #fff; border: 1px solid var(--accent3);
+    box-shadow: 0 4px 18px rgba(88, 166, 255, 0.25);
+  }
+  .btn.primary:hover { filter: brightness(1.08); color: #fff; }
+
+  .hero { padding-top: 100px; text-align: center; overflow: hidden; position: relative; }
+  .hero .wrap { position: relative; z-index: 2; }
+  .hero-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .hero-bg::before {
+    content: ""; position: absolute; inset: -40px;
+    background-image:
+      linear-gradient(rgba(88,166,255,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+    animation: grid-drift 32s linear infinite;
+  }
+  @keyframes grid-drift { from { transform: translate(0, 0); } to { transform: translate(48px, 48px); } }
+  .hero-bg .orb { position: absolute; width: 540px; height: 540px; border-radius: 50%; filter: blur(80px); opacity: 0.55; will-change: transform; }
+  .hero-bg .orb.one { background: radial-gradient(circle, rgba(88,166,255,0.55), transparent 70%); top: -180px; left: -120px; animation: orb-float-1 22s ease-in-out infinite; }
+  .hero-bg .orb.two { background: radial-gradient(circle, rgba(31,111,235,0.5), transparent 70%); bottom: -200px; right: -120px; animation: orb-float-2 28s ease-in-out infinite; }
+  .hero-bg .orb.three { width: 320px; height: 320px; background: radial-gradient(circle, rgba(121,192,255,0.35), transparent 70%); top: 30%; left: 50%; transform: translate(-50%, -50%); animation: orb-pulse 9s ease-in-out infinite; }
+  @keyframes orb-float-1 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(140px, 80px) scale(1.12); } }
+  @keyframes orb-float-2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-100px, -60px) scale(1.08); } }
+  @keyframes orb-pulse { 0%, 100% { opacity: 0.32; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.18); } }
+  .hero-bg .scan {
+    position: absolute; left: 0; right: 0; height: 180px;
+    background: linear-gradient(180deg, transparent 0%, rgba(88,166,255,0.10) 50%, transparent 100%);
+    animation: scan-sweep 14s linear infinite; will-change: transform;
+  }
+  @keyframes scan-sweep { 0% { transform: translateY(-100%); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateY(110vh); opacity: 0; } }
+  .hero-bg .dot { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 8px var(--accent2); opacity: 0.7; }
+  .hero-bg .dot.a { top: 22%; left: 14%; animation: dot-drift 13s ease-in-out infinite; }
+  .hero-bg .dot.b { top: 70%; left: 22%; animation: dot-drift 17s ease-in-out infinite reverse; }
+  .hero-bg .dot.c { top: 30%; right: 18%; animation: dot-drift 19s ease-in-out infinite; }
+  .hero-bg .dot.d { top: 78%; right: 12%; animation: dot-drift 15s ease-in-out infinite reverse; }
+  .hero-bg .dot.e { top: 12%; left: 52%; animation: dot-drift 21s ease-in-out infinite; }
+  @keyframes dot-drift { 0%, 100% { transform: translate(0, 0); opacity: 0.5; } 50% { transform: translate(20px, -16px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bg::before, .hero-bg .orb, .hero-bg .scan, .hero-bg .dot, .hero-mark { animation: none !important; }
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-family: var(--mono);
+    color: var(--muted); border: 1px solid var(--border2); background: var(--panel);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 28px;
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  .hero-logo { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 6px; }
+  .hero-mark { border-radius: 14px; filter: drop-shadow(0 6px 26px var(--glow)) drop-shadow(0 0 10px rgba(88,166,255,0.25)); animation: mark-bob 6s ease-in-out infinite; }
+  @keyframes mark-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .wordmark { font-family: var(--mono); font-size: clamp(36px, 7vw, 56px); font-weight: 700; color: var(--heading); letter-spacing: -0.02em; line-height: 1; }
+
+  .hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; margin: 24px 0 8px; letter-spacing: -0.015em; font-weight: 700; color: var(--heading); }
+  .hero h1 .grad { background: linear-gradient(135deg, var(--accent2), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero .slogan { color: var(--accent); font-family: var(--mono); font-size: 13px; margin: 0 0 28px; letter-spacing: 0.5px; opacity: 0.85; }
+  .hero .lede { font-size: clamp(16px, 2.1vw, 19px); color: var(--muted); max-width: 660px; margin: 0 auto 36px; }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+
+  .term { max-width: 680px; margin: 32px auto 0; text-align: left; background: var(--panel2); border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+  .term-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  .term-bar .ttl { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .term-bar .lights { display: flex; gap: 6px; }
+  .term-bar .lights span { width: 11px; height: 11px; border-radius: 50%; background: var(--border2); }
+  .term-bar .lights span:first-child { background: #ff5f57; }
+  .term-bar .lights span:nth-child(2) { background: #febc2e; }
+  .term-bar .lights span:nth-child(3) { background: #28c840; }
+  .term pre { margin: 0; padding: 18px 18px; font-family: var(--mono); font-size: 13.5px; color: var(--fg); line-height: 1.75; white-space: pre-wrap; word-break: break-all; }
+  .term .pmt { color: var(--accent); }
+  .term .cm { color: var(--muted); font-style: italic; }
+  .term .ok { color: var(--green); }
+  .term .blink { display: inline-block; color: var(--accent2); animation: term-blink 1.05s steps(1) infinite; }
+  @keyframes term-blink { 50% { opacity: 0; } }
+
+  .eyebrow { color: var(--accent); font-weight: 700; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+  h2.h { font-size: clamp(22px, 3.2vw, 32px); margin: 10px 0 16px; letter-spacing: -0.015em; color: var(--heading); font-weight: 700; line-height: 1.2; }
+  .sub { color: var(--muted); max-width: 680px; font-size: 16px; }
+  .center { text-align: center; }
+  .center .sub { margin-left: auto; margin-right: auto; }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 44px; }
+  .feature { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; transition: border-color .18s ease, transform .18s ease, background .18s ease; opacity: 0; transform: translateY(16px); }
+  #features.in .feature { animation: domino-in .5s cubic-bezier(.2,.7,.2,1) forwards; }
+  #features.in .feature:nth-child(1) { animation-delay: .04s; }
+  #features.in .feature:nth-child(2) { animation-delay: .09s; }
+  #features.in .feature:nth-child(3) { animation-delay: .14s; }
+  #features.in .feature:nth-child(4) { animation-delay: .19s; }
+  #features.in .feature:nth-child(5) { animation-delay: .24s; }
+  #features.in .feature:nth-child(6) { animation-delay: .29s; }
+  @keyframes domino-in { to { opacity: 1; transform: none; } }
+  .feature:hover { border-color: var(--accent); transform: translateY(-2px); background: var(--panel2); }
+  .feature h3 { font-size: 16px; margin: 0 0 8px; color: var(--heading); font-weight: 600; letter-spacing: -0.01em; }
+  .feature p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .feature .pill { display: inline-block; margin-top: 12px; padding: 2px 9px; font-family: var(--mono); font-size: 11px; color: var(--accent2); background: rgba(88, 166, 255, 0.08); border: 1px solid rgba(88, 166, 255, 0.25); border-radius: 999px; }
+  .feature .pill.dev { color: var(--warn); background: rgba(210, 153, 34, 0.08); border-color: rgba(210, 153, 34, 0.30); }
+  .feature.dev { border-style: dashed; background: rgba(13, 17, 23, 0.5); }
+
+  .ondeck-divider { display: flex; align-items: center; gap: 14px; margin: 56px 0 24px; color: var(--accent); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .ondeck-divider::before, .ondeck-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--border2), transparent); }
+
+  .arch { margin-top: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 720px) { .arch { grid-template-columns: 1fr; } }
+  .arch-box { background: var(--panel); border: 1px solid var(--border2); border-radius: var(--radius); padding: 22px; }
+  .arch-box h4 { margin: 0 0 8px; color: var(--accent); font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .arch-box h3 { margin: 0 0 12px; font-size: 18px; color: var(--heading); }
+  .arch-box p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  .roadmap { margin-top: 44px; position: relative; }
+  .roadmap::before { content: ""; position: absolute; left: 18px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(180deg, var(--accent), var(--accent3), transparent); }
+  .milestone { position: relative; padding: 0 0 28px 56px; }
+  .milestone::before { content: ""; position: absolute; left: 11px; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); box-shadow: 0 0 0 4px var(--bg2), 0 0 12px var(--glow); }
+  .milestone.done::before { background: var(--accent); }
+  .milestone.next::before { background: var(--bg); border-color: var(--accent2); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 4px var(--bg2), 0 0 12px var(--glow); } 50% { box-shadow: 0 0 0 4px var(--bg2), 0 0 22px var(--accent2); } }
+  .milestone h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.04em; }
+  .milestone h3 { margin: 0 0 8px; color: var(--heading); font-size: 17px; letter-spacing: -0.01em; }
+  .milestone p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  .install-grid { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 760px; }
+  .step { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: relative; min-width: 0; }  /* min-width: a long command scrolls inside its box, not the page */
+  .step .n { position: absolute; top: -14px; left: 18px; background: var(--accent); color: #fff; font-family: var(--mono); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; box-shadow: 0 4px 12px var(--glow); }
+  .step h3 { margin: 8px 0 8px; color: var(--heading); font-size: 16px; }
+  .step p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .step pre { margin: 0; padding: 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: 12.5px; color: var(--fg); overflow-x: auto; line-height: 1.55; }
+  .step pre .pmt { color: var(--accent); }
+  .step pre .cm { color: var(--muted); }
+
+  footer { border-top: 1px solid var(--border); padding: 56px 0 32px; background: var(--bg2); }
+  footer .wrap { display: grid; grid-template-columns: 1.3fr 2fr; gap: 40px; align-items: start; }
+  @media (max-width: 720px) { footer .wrap { grid-template-columns: 1fr; gap: 28px; } }
+  .foot-brand { display: flex; align-items: flex-start; gap: 14px; }
+  .foot-brand img { border-radius: 6px; border: 1px solid var(--border2); background: #fff; padding: 3px; flex-shrink: 0; }
+  .foot-line { font-family: var(--mono); color: var(--heading); font-size: 14px; margin-bottom: 4px; font-weight: 600; }
+  .foot-sub { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .foot-sub a { color: var(--accent); }
+  .foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 540px) { .foot-cols { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+  .foot-col { display: flex; flex-direction: column; gap: 6px; }
+  .foot-h { color: var(--accent); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; }
+  .foot-col a { color: var(--muted); font-size: 13.5px; }
+  .foot-col a:hover { color: var(--fg); }
+  .foot-motto { margin-top: 10px; color: var(--accent2); font-family: var(--mono); font-size: 12px; font-style: italic; letter-spacing: 0.02em; opacity: 0.85; }
+
+  @media (max-width: 640px) { .nav-links a:not(.btn) { display: none; } .nav-links { gap: 12px; } }
+</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-  <nav class="wrap navigation" aria-label="Main navigation">
-    <a class="brand" href="#main"><img src="assets/avatar-mark.svg" width="34" height="34" alt=""><span>Jaeger<span class="brand-light"> Avatar</span></span></a>
-    <div class="nav-links"><a href="#vision">The vision</a><a href="#packs">Avatar packs</a><a href="#ecosystem">Ecosystem</a><a class="nav-github" href="https://github.com/JenkinsRobotics/JaegerAvatar">GitHub <span aria-hidden="true">↗</span></a></div>
-  </nav>
-</header>
-<main id="main">
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="status-dot"></span> Open source · Release 0.4.0</p>
-      <h1 id="hero-title">Give your agent<br><span>a face.</span></h1>
-      <p class="hero-lede">A character you create.<br>A presence you can talk to.</p>
-      <p class="hero-description">Jaeger Avatar is the standalone application for developing and testing avatar packs. It opens Jaeger Agent’s desktop app on its own packs, and adds tools for inspecting, previewing and editing them.</p>
-      <div class="actions"><a class="button primary" href="#vision">Explore the vision <span aria-hidden="true">↓</span></a><a class="button" href="https://github.com/JenkinsRobotics/JaegerAvatar">View the project <span aria-hidden="true">↗</span></a></div>
-      <p class="release-note">58 avatar packs with 117 looks. Runs from source with ./run.sh; a desktop installer is planned.</p>
+
+<!-- ─────────────────────── NAV ─────────────────────── -->
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <img class="brand-logo" src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
+           alt="Jenkins Robotics" width="26" height="26">
+      Jaeger Avatar
     </div>
-    <div class="character-panel">
-      <div class="panel-top"><span class="mono">EXPRESSION SKETCH / 01</span><span class="live-label">Browser illustration</span></div>
-      <div class="character-stage" data-expression="neutral">
-        <div class="stage-orbit" aria-hidden="true"></div>
-        <svg class="character" viewBox="0 0 480 340" role="img" aria-label="An illustrated robot face showing the selected expression">
-          <defs>
-            <linearGradient id="shell" x1="0" y1="0" x2="0.85" y2="1"><stop stop-color="#eff7ff"/><stop offset=".5" stop-color="#b2c7dd"/><stop offset="1" stop-color="#647b97"/></linearGradient>
-            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#233650"/><stop offset=".55" stop-color="#0a1424"/><stop offset="1" stop-color="#101f33"/></linearGradient>
-            <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c1efff"/><stop offset="1" stop-color="#58a6ff"/></linearGradient>
-            <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
-          </defs>
-          <ellipse cx="240" cy="305" rx="107" ry="11" fill="#02060d" opacity=".55"/>
-          <g class="head">
-            <path d="M234 68V47" stroke="#91adc9" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="234" cy="40" r="9" fill="#79c0ff"/>
-            <rect x="62" y="143" width="23" height="62" rx="11" fill="#54708d"/>
-            <rect x="395" y="143" width="23" height="62" rx="11" fill="#54708d"/>
-            <rect x="77" y="71" width="326" height="215" rx="91" fill="url(#shell)"/>
-            <path d="M115 119C144 80 325 76 367 116" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>
-            <rect x="96" y="94" width="288" height="164" rx="68" fill="url(#glass)" stroke="#7893b0" stroke-width="2"/>
-            <path d="M128 122C164 101 225 106 255 110" fill="none" stroke="#adcdf4" stroke-width="3" stroke-linecap="round" opacity=".12"/>
-            <g class="gaze">
-              <g class="eyes eyes-neutral"><rect x="148" y="146" width="48" height="55" rx="20" fill="url(#eye)"/><rect x="284" y="146" width="48" height="55" rx="20" fill="url(#eye)"/></g>
-              <g class="eyes eyes-curious"><rect x="148" y="150" width="48" height="44" rx="18" fill="url(#eye)"/><rect x="281" y="135" width="54" height="68" rx="23" fill="url(#eye)"/><path d="M282 121L327 115" stroke="#79c0ff" stroke-width="5" stroke-linecap="round"/></g>
-              <g class="eyes eyes-happy"><path d="M147 175Q172 140 197 175M283 175Q308 140 333 175" fill="none" stroke="#a4e1ff" stroke-width="12" stroke-linecap="round"/><path d="M150 199L145 210M165 202L162 213M315 202L318 213M330 199L335 210" stroke="#79c0ff" stroke-width="3" stroke-linecap="round" opacity=".65"/></g>
-              <path class="mouth" d="M226 218Q240 225 254 218" fill="none" stroke="#79c0ff" stroke-width="4" stroke-linecap="round"/>
-            </g>
-            <circle cx="240" cy="272" r="3" fill="#d2e7f8"/>
-          </g>
+    <div class="nav-links">
+      <a href="#what">What it is</a>
+      <a href="#features">Capabilities</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#install">Install</a>
+      <a href="#roadmap">Roadmap</a>
+      <a class="btn" href="https://github.com/JenkinsRobotics/JaegerAvatar" target="_blank" rel="noopener">GitHub →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ─────────────────────── HERO ─────────────────────── -->
+<header class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+    <div class="scan"></div>
+    <div class="dot a"></div>
+    <div class="dot b"></div>
+    <div class="dot c"></div>
+    <div class="dot d"></div>
+    <div class="dot e"></div>
+  </div>
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span> Release 0.4.0 · December 2, 2026 · source release · Apache-2.0</div>
+
+    <div class="hero-logo" aria-hidden="true">
+      <img class="hero-mark" src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
+           alt="Jenkins Robotics" width="88" height="88">
+      <div class="wordmark">Jaeger Avatar</div>
+    </div>
+
+    <p class="slogan">// a character, a voice, a place to perform</p>
+
+    <h1>Develop avatar packs, <span class="grad">and test them on a running agent.</span></h1>
+
+    <p class="lede">Jaeger Avatar is the standalone application for developing and testing avatar packs. It opens Jaeger Agent's desktop app on its own 58 packs, and adds tools for inspecting, previewing and editing them.</p>
+
+    <div class="hero-cta">
+      <a class="btn primary" href="#install">Get started →</a>
+      <a class="btn" href="https://github.com/JenkinsRobotics/JaegerAvatar" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.5-5.5 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>
         </svg>
-        <span class="stage-coordinate mono" aria-hidden="true">LOOK / EXPRESSION / PRESENCE</span>
-      </div>
-      <div class="preview-controls">
-        <div class="expression-row"><span class="control-label">Expression</span><div class="expression-buttons" role="group" aria-label="Illustrated expression"><button type="button" data-expression="neutral" aria-pressed="true">Neutral</button><button type="button" data-expression="curious" aria-pressed="false">Curious</button><button type="button" data-expression="happy" aria-pressed="false">Happy</button></div></div>
-        <div class="gaze-control"><label for="gaze">Gaze</label><span aria-hidden="true">←</span><input id="gaze" type="range" min="-100" max="100" value="0" aria-valuetext="Centered"><span aria-hidden="true">→</span></div>
-      </div>
-      <p class="panel-note" id="preview-status" role="status">Illustrative face · no AI connected</p>
-      <noscript><p class="panel-note">Enable JavaScript to try expression and gaze controls.</p></noscript>
+        Star on GitHub
+      </a>
     </div>
-  </section>
 
-  <div class="principles wrap" aria-label="Product principles"><span>YOUR CHARACTER</span><span>YOUR CHOICE OF CONTROLLER</span><span>OPEN SOURCE</span></div>
-
-  <section class="section wrap" id="vision" aria-labelledby="vision-title">
-    <div class="section-heading"><p class="eyebrow">01 / CREATE AND PERFORM</p><h2 id="vision-title">Make it yours.<br>Then meet it.</h2><p>Wear, demonstrate and talk with any pack in the local app today. Visual pack authoring and connected JaegerAI are next.</p></div>
-    <div class="workflow">
-      <article><span class="step-number">01</span><h3>Create the character</h3><p>Give it an identity, personality and preferred voice. Start with who you want to meet.</p><span class="detail">Identity · Persona · Voice defaults</span></article>
-      <article><span class="step-number">02</span><h3>Shape its presence</h3><p>Import or customize its appearance. Map expressions, mouth shapes, gaze and gestures.</p><span class="detail">Visual assets · Controls · Performance</span></article>
-      <article><span class="step-number">03</span><h3>Bring it to life</h3><p>Talk with the local agent, or drive each feeling, reaction and action yourself in the preview. Connecting an existing JaegerAI assistant remains planned.</p><span class="detail">Conversation · Puppeteering · Playback</span></article>
+    <div class="term" aria-label="install one-liner">
+      <div class="term-bar">
+        <div class="lights"><span></span><span></span><span></span></div>
+        <span class="ttl">run — sh</span>
+        <span style="width:48px"></span>
+      </div>
+<pre><span class="cm"># Runs from source. The first run installs the agent.</span>
+<span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/JaegerAvatar.git
+<span class="pmt">$</span> cd JaegerAvatar
+<span class="pmt">$</span> ./run.sh<span class="blink">▎</span></pre>
     </div>
-  </section>
+  </div>
+</header>
 
-  <section class="section section-tint" id="packs" aria-labelledby="packs-title"><div class="wrap split">
-    <div><p class="eyebrow">02 / AVATAR PACKS · FOUNDATION AVAILABLE</p><h2 id="packs-title">A character.<br>Many ways to perform.</h2><p class="section-copy">The pack describes who the character is and how it appears. The controller supplies what it does next.</p><p class="section-copy">58 avatar packs bring together Mochi’s visual characters, JaegerAI’s personas and artwork experiments, and JaegerAgent’s assistant defaults. Source variants are preserved. The Packs space shows how each pack works, plays any look with a control for everything it offers, lists its assets, compares up to four looks side by side, and edits the pack’s text file with the pack reader checking it before it is saved. Every look is drawn by the same animation module Jaeger Agent and the robots use. A visual pack editor and connected JaegerAI mode remain planned.</p><a class="text-link" href="https://github.com/JenkinsRobotics/JaegerAvatar/tree/master/avatars">Explore the avatar packs <span aria-hidden="true">↗</span></a></div>
-    <div class="pack-diagram"><div class="pack-title"><img src="assets/avatar-mark.svg" width="40" height="40" alt=""><div><strong>Avatar pack</strong><span>Reusable identity &amp; presentation</span></div><span class="outline-label">IMPORTED</span></div><dl><div><dt>Identity</dt><dd>Name, persona &amp; voice defaults</dd></div><div><dt>Appearance</dt><dd>Assets &amp; visual representations</dd></div><div><dt>Expression</dt><dd>Controls, mappings &amp; clips</dd></div></dl><div class="pack-boundary"><span class="small-dot"></span><p>Private memory, credentials and tool permissions stay with the running assistant.</p></div></div>
-  </div></section>
+<!-- ─────────────────────── WHAT IS IT ─────────────────────── -->
+<section id="what">
+  <div class="wrap">
+    <div class="eyebrow">// what it is</div>
+    <h2 class="h">The application for developing and testing avatar packs.</h2>
+    <p class="sub">Jaeger Avatar holds 58 avatar packs with 117 looks, 65 of them persona profiles, in <code class="inline">avatars/</code>. It opens Jaeger Agent 1.5.1's desktop app on those packs, so any of them can be worn, talked with and shown on display windows.</p>
 
-  <section class="section wrap" id="ecosystem" aria-labelledby="ecosystem-title">
-    <div class="section-heading"><p class="eyebrow">03 / THE JAEGER ECOSYSTEM</p><h2 id="ecosystem-title">Its own application.<br>A connected family.</h2><p>Jaeger Agent’s own desktop app, opened on this repository’s packs, and a planned JaegerAI connection, with one owner of each assistant session.</p></div>
-    <div class="mode-grid"><article class="mode"><span class="outline-label">LOCAL HOST · AVAILABLE</span><h3>Run independently</h3><p>./run.sh opens Jaeger Agent 1.5.1’s desktop app on these packs, with its own state and port. Choose a character and talk with a model that runs on this machine: no model server and no API key.</p><div class="flow"><span>Jaeger Avatar</span><span aria-hidden="true">↓</span><a href="https://github.com/JenkinsRobotics/jaeger-module-agent">Jaeger Agent 1.5.1</a></div></article><article class="mode"><span class="outline-label">OPTIONAL CONNECTION · PLANNED</span><h3>Give your assistant a face</h3><p>Connect to an existing JaegerAI instance. It keeps its conversation, memory and tools; Avatar gives that same assistant a visible presence.</p><div class="flow"><span>Jaeger Avatar</span><span aria-hidden="true">↕</span><a href="https://github.com/JenkinsRobotics/JaegerAI">Your JaegerAI instance</a></div></article></div>
-    <div class="family"><p><a href="https://github.com/JenkinsRobotics/JaegerOS">JaegerOS <span aria-hidden="true">↗</span></a><span>Runtime infrastructure</span></p><p><a href="https://github.com/JenkinsRobotics/jaeger-module-animation">Jaeger Animation <span aria-hidden="true">↗</span></a><span>Draws every look</span></p><p><a href="https://github.com/jonjenkins31/Mochi">Mochi <span aria-hidden="true">↗</span></a><span>Virtual hardware robot</span></p><p><a href="https://github.com/JenkinsRobotics/Aether-Animation">Aether Animation <span aria-hidden="true">↗</span></a><span>Physical rigs &amp; animatronics</span></p></div>
-  </section>
+    <p class="sub" style="margin-top: 18px;">
+      It also adds the Packs space: tools for seeing how a pack works,
+      previewing every look, browsing assets and editing a pack with checks.
+      The Packs space runs with no agent.
+    </p>
 
-  <section class="section section-tint" id="development" aria-labelledby="development-title"><div class="wrap split">
-    <div><p class="eyebrow">04 / RELEASE 0.4.0</p><h2 id="development-title">A clear direction.<br>An open starting point.</h2><p class="section-copy">Release 0.4.0 runs from source: 58 packs and 117 looks. The app is Jaeger Agent 1.5.1’s desktop, with chat, the avatar library, a pack demo, display windows and settings. The Packs space adds the pack tools and needs no agent.</p><p class="section-copy">Run ./run.sh from the repository to open the app, and ./run.sh --packs for the Packs space. Packs developed here are then sent to Jaeger Agent, which ships the official ones. There is no desktop installer yet; the sketch above remains an illustration.</p><div class="actions"><a class="button primary" href="https://github.com/JenkinsRobotics/JaegerAvatar">Follow development <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/dev/docs/reality/STATUS.md">Current status <span aria-hidden="true">↗</span></a></div></div>
-    <ol class="milestones"><li><span class="milestone-number">01</span><div><h3>One character on screen</h3><p>A validated pack, a working representation and direct expression controls.</p></div></li><li><span class="milestone-number">02</span><div><h3>A real conversation</h3><p>Embedded JaegerAgent, synchronized speech and clean interruption.</p></div></li><li><span class="milestone-number">03</span><div><h3>Make it portable</h3><p>Character editing, save/reopen and verified pack exchange.</p></div></li><li><span class="milestone-number">04</span><div><h3>Connect and perform</h3><p>JaegerAI connection, then tracking, recording and streaming workflows.</p></div></li></ol>
-  </div></section>
-</main>
-<footer class="wrap footer"><a class="brand" href="#main"><img src="assets/avatar-mark.svg" width="26" height="26" alt="">Jaeger Avatar</a><p>A Jenkins Robotics project · Apache-2.0</p><div><a href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/LICENSE">License</a><a href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/dev/docs/README.md">Documentation</a><a href="https://github.com/JenkinsRobotics/JaegerAvatar">GitHub <span aria-hidden="true">↗</span></a></div></footer>
+    <p class="sub" style="margin-top: 18px;">
+      An avatar pack describes who a character is and how it appears:
+      identity (name, persona and voice defaults), appearance (assets and
+      visual representations) and expression (controls, mappings and clips).
+      Private memory, credentials and tool permissions stay with the running
+      assistant. A pack cannot grant permissions.
+    </p>
+
+    <p class="sub" style="margin-top: 18px;">
+      Packs developed here are sent to
+      <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>,
+      which ships the official ones. Every look is drawn by the
+      <a href="https://github.com/JenkinsRobotics/jaeger-module-animation" target="_blank" rel="noopener">animation module</a>,
+      the one Jaeger Agent and the robots use.
+    </p>
+
+    <p class="sub" style="margin-top: 18px;">
+      Release 0.4.0 is a source release, tagged <code class="inline">v0.4.0</code>
+      on <code class="inline">master</code>. There is no desktop installer;
+      you clone the repository and run <code class="inline">./run.sh</code>.
+      Ongoing work is on the <code class="inline">dev</code> branch. See the
+      <a href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/dev/docs/reality/STATUS.md" target="_blank" rel="noopener">current status</a>.
+    </p>
+  </div>
+</section>
+
+<!-- ─────────────────────── CAPABILITIES ─────────────────────── -->
+<section id="features">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow">// capabilities</div>
+      <h2 class="h">What works in 0.4.0.</h2>
+      <p class="sub">Each card below is in this release. Things that are not done yet are listed separately underneath, in dashed cards.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature">
+        <h3>The app is Jaeger Agent's desktop</h3>
+        <p><code class="inline">./run.sh</code> opens Jaeger Agent 1.5.1's desktop app on this repository, with every page it has: Chat with saved chats and tabs, Agent space, Scheduled, Customize, Animatronics, Robot, Avatar and Settings.</p>
+        <span class="pill">./run.sh</span>
+      </div>
+
+      <div class="feature">
+        <h3>58 packs, 117 looks</h3>
+        <p>The packs in <code class="inline">avatars/</code> bring together Mochi's visual characters, JaegerAI's personas and artwork experiments, and Jaeger Agent's assistant defaults. 65 of the looks are persona profiles. Source variants are preserved.</p>
+        <span class="pill">avatars/</span>
+      </div>
+
+      <div class="feature">
+        <h3>Wear, demonstrate and display a pack</h3>
+        <p>The app's Avatar and Robot pages show this repository's packs. A pack being developed here can be worn, demonstrated in Pack demo and sent to display windows before it is pushed to Jaeger Agent.</p>
+        <span class="pill">avatar · robot</span>
+      </div>
+
+      <div class="feature">
+        <h3>Talk with a local model</h3>
+        <p>Choose a character and talk with a model that runs on this machine: no model server and no API key. The language model is one file you download once.</p>
+        <span class="pill">local model</span>
+      </div>
+
+      <div class="feature">
+        <h3>Its own state, port and window title</h3>
+        <p>The app keeps its state in <code class="inline">.jaeger-avatar/agent</code> and uses port 8796, so Jaeger Agent's own app can run beside it. Its windows are titled Jaeger Avatar.</p>
+        <span class="pill">separate instance</span>
+      </div>
+
+      <div class="feature">
+        <h3>Packs space: how a pack works</h3>
+        <p><code class="inline">./run.sh --packs</code> opens the Packs space with no agent running. Choose a pack and it shows who the character is and, for each look, what draws it and what it can show.</p>
+        <span class="pill">./run.sh --packs</span>
+      </div>
+
+      <div class="feature">
+        <h3>Preview with a control for everything</h3>
+        <p>A window where the look plays with a button for every feeling, reaction and action it offers, where it looks and how far its mouth is open.</p>
+        <span class="pill">packs · preview</span>
+      </div>
+
+      <div class="feature">
+        <h3>Assets</h3>
+        <p>Every file in the pack by kind, with pictures and clips shown. Any file the engine can play can be sent to the preview window.</p>
+        <span class="pill">packs · assets</span>
+      </div>
+
+      <div class="feature">
+        <h3>Edit with the pack reader checking</h3>
+        <p>Edit the pack's <code class="inline">avatar.yaml</code>. It is saved only when the pack reader accepts it. A Checks and files tab sits beside it.</p>
+        <span class="pill">packs · edit · checks</span>
+      </div>
+
+      <div class="feature">
+        <h3>Compare up to four looks</h3>
+        <p>A Compare page holds up to four looks side by side under one set of controls.</p>
+        <span class="pill">packs · compare</span>
+      </div>
+
+      <div class="feature">
+        <h3>Push packs to Jaeger Agent</h3>
+        <p><code class="inline">scripts/push_packs.py</code> says which packs differ from Jaeger Agent's official ones, and sends the ones named when given <code class="inline">--write</code>.</p>
+        <span class="pill">push_packs.py</span>
+      </div>
+
+      <div class="feature">
+        <h3>The agent in a body, no desktop</h3>
+        <p><code class="inline">./run.sh --body</code> runs the agent in a body with no desktop around it, for scripted runs. <code class="inline">--avatar PACK[/LOOK]</code> chooses the look; <code class="inline">--help</code> lists the rest.</p>
+        <span class="pill">./run.sh --body</span>
+      </div>
+    </div>
+
+    <!-- On-deck — capabilities not yet shipped -->
+    <div class="ondeck-divider"><span>// not in this release</span></div>
+
+    <div class="feature-grid">
+      <div class="feature dev">
+        <h3>Visual pack editor</h3>
+        <p>Editing today is the pack's text file, checked by the pack reader. A visual editor for authoring a pack is planned.</p>
+        <span class="pill dev">planned</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>Connect an existing JaegerAI instance</h3>
+        <p>Planned: connect to a running JaegerAI assistant. It would keep its conversation, memory and tools, and Avatar would give that same assistant a visible presence.</p>
+        <span class="pill dev">planned</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>Desktop installer</h3>
+        <p>None exists. The application runs from source with <code class="inline">./run.sh</code>. A desktop installer is planned.</p>
+        <span class="pill dev">planned</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>Tracking, recording and streaming</h3>
+        <p>Tracking, recording and streaming workflows are planned, after the JaegerAI connection.</p>
+        <span class="pill dev">planned</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── ARCHITECTURE ─────────────────────── -->
+<section id="architecture">
+  <div class="wrap">
+    <div class="eyebrow">// architecture</div>
+    <h2 class="h">Packs are developed here. Jaeger Agent runs them.</h2>
+    <p class="sub">
+      Jaeger Avatar is a standalone character application, not a new agent
+      engine. It starts
+      <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>
+      on its own folder and draws nothing itself. See
+      <a href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/dev/docs/vision/ARCHITECTURE.md" target="_blank" rel="noopener">dev/docs/vision/ARCHITECTURE.md</a>
+      for the full description.
+    </p>
+
+    <div class="arch">
+      <div class="arch-box">
+        <h4>// this repo</h4>
+        <h3>Jaeger Avatar</h3>
+        <p>The packs in <code class="inline">avatars/</code>, the Packs space, the <code class="inline">run.sh</code> launcher and <code class="inline">scripts/push_packs.py</code>. Each pack's root <code class="inline">avatar.yaml</code> is the canonical file.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// the app</h4>
+        <h3>Jaeger Agent 1.5.1</h3>
+        <p>The desktop app <code class="inline">./run.sh</code> opens, started on this repository with <code class="inline">--project</code>. It runs the conversation, the voice and the tools on a local model, and ships the official packs.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// renderer</h4>
+        <h3>Animation module</h3>
+        <p>Every look, in the app and in the Packs space, is a body opened by the <a href="https://github.com/JenkinsRobotics/jaeger-module-animation" target="_blank" rel="noopener">animation module</a>, the one Jaeger Agent and the robots use.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// the boundary</h4>
+        <h3>Avatar pack</h3>
+        <p>A pack holds identity, appearance and expression. Private memory, credentials and tool permissions stay with the running assistant. A pack cannot grant permissions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── INSTALL ─────────────────────── -->
+<section id="install">
+  <div class="wrap">
+    <div class="eyebrow">// install</div>
+    <h2 class="h">Run from source.</h2>
+    <p class="sub">
+      There is no desktop installer. The agent needs Python 3.11 or 3.12.
+      Full notes are in the
+      <a href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/README.md" target="_blank" rel="noopener">README</a>.
+    </p>
+
+    <div class="install-grid">
+      <div class="step">
+        <span class="n">1</span>
+        <h3>Clone</h3>
+        <p>Clone the repository. The release is on <code class="inline">master</code>.</p>
+        <pre><span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/JaegerAvatar.git
+<span class="pmt">$</span> cd JaegerAvatar</pre>
+      </div>
+
+      <div class="step">
+        <span class="n">2</span>
+        <h3>Download the language model</h3>
+        <p>The language model is one file you download once. It is 5.3 GB.</p>
+        <pre><span class="pmt">$</span> curl -L --create-dirs -o ~/.lmstudio/models/lmstudio-community/gemma-4-E4B-it-GGUF/gemma-4-E4B-it-Q4_K_M.gguf https://huggingface.co/lmstudio-community/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_K_M.gguf</pre>
+      </div>
+
+      <div class="step">
+        <span class="n">3</span>
+        <h3>Run the app</h3>
+        <p>On a fresh checkout the launcher creates <code class="inline">.agent-venv</code> and installs the agent and the Chromium that draws live looks. The first install builds llama.cpp and takes some minutes. The first run wears the avatar <code class="inline">avatar.toml</code> names; after that it is chosen in the app.</p>
+        <pre><span class="pmt">$</span> ./run.sh                 <span class="cm"># the app: Jaeger Agent's desktop app on the packs in avatars/</span></pre>
+      </div>
+
+      <div class="step">
+        <span class="n">4</span>
+        <h3>Open the Packs space, or the other modes</h3>
+        <p>The Packs space runs no agent. The older Studio is kept only until its remaining tools have moved to the Packs space.</p>
+        <pre><span class="pmt">$</span> ./run.sh --packs         <span class="cm"># the Packs space: how a pack works, assets, preview, editing, checks</span>
+<span class="pmt">$</span> ./run.sh --body          <span class="cm"># the agent in a body with no desktop, for scripted runs</span>
+<span class="pmt">$</span> ./run.sh --studio        <span class="cm"># the older Studio</span></pre>
+      </div>
+
+      <div class="step">
+        <span class="n">5</span>
+        <h3>Push packs to Jaeger Agent</h3>
+        <p>Without <code class="inline">--write</code> the script says which packs differ from Jaeger Agent's official ones. With it, it sends the ones named.</p>
+        <pre><span class="pmt">$</span> .agent-venv/bin/python scripts/push_packs.py</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── ROADMAP ─────────────────────── -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="eyebrow">// roadmap</div>
+    <h2 class="h">What shipped, and what is planned.</h2>
+
+    <div class="roadmap">
+      <div class="milestone done">
+        <h4>0.4.0 — Shipped</h4>
+        <h3>Packs, the app and the Packs space on master</h3>
+        <p>58 packs with 117 looks in <code class="inline">avatars/</code>, the app as Jaeger Agent 1.5.1's desktop started on this repository, the Packs space, and pushing packs to Jaeger Agent. A source release, with no desktop installer.</p>
+      </div>
+
+      <div class="milestone next">
+        <h4>Planned — Next</h4>
+        <h3>Visual pack editor</h3>
+        <p>Author and edit a pack visually, in place of editing its text file. The older Studio is kept until its remaining tools have moved to the Packs space, and is then to be removed.</p>
+      </div>
+
+      <div class="milestone">
+        <h4>Planned</h4>
+        <h3>Connect an existing JaegerAI instance</h3>
+        <p>Give a running JaegerAI assistant a visible presence, with one owner of each assistant session: the assistant keeps its conversation, memory and tools.</p>
+      </div>
+
+      <div class="milestone">
+        <h4>Planned</h4>
+        <h3>Tracking, recording and streaming</h3>
+        <p>Tracking, recording and streaming workflows, after the JaegerAI connection.</p>
+      </div>
+
+      <div class="milestone">
+        <h4>Planned</h4>
+        <h3>Desktop installer</h3>
+        <p>A packaged desktop installer. Until then the application runs from source.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── FOOTER ─────────────────────── -->
+<footer>
+  <div class="wrap">
+    <div class="foot-brand">
+      <img src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
+           alt="Jenkins Robotics" width="42" height="42" loading="lazy">
+      <div>
+        <div class="foot-line">Jaeger Avatar · Apache-2.0</div>
+        <div class="foot-sub">
+          A <a href="https://jenkinsrobotics.com" target="_blank" rel="noopener">Jenkins Robotics</a>
+          project — part of the Jaeger ecosystem. Its app is
+          <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>, built on
+          <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>.
+        </div>
+        <div class="foot-motto">&ldquo;Engineering the future, one robot at a time.&rdquo;</div>
+      </div>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col">
+        <div class="foot-h">Project</div>
+        <a href="https://github.com/JenkinsRobotics/JaegerAvatar" target="_blank" rel="noopener">GitHub repo</a>
+        <a href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/JenkinsRobotics/JaegerAvatar/blob/master/dev/docs/reality/STATUS.md" target="_blank" rel="noopener">Current status</a>
+        <a href="https://github.com/JenkinsRobotics/JaegerAvatar/tree/master/avatars" target="_blank" rel="noopener">Avatar packs</a>
+        <a href="https://github.com/JenkinsRobotics/JaegerAvatar/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+      <div class="foot-col">
+        <div class="foot-h">Ecosystem</div>
+        <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-animation" target="_blank" rel="noopener">Animation module</a>
+        <a href="https://github.com/jonjenkins31/Mochi" target="_blank" rel="noopener">Mochi</a>
+        <a href="https://github.com/JenkinsRobotics/JaegerAI" target="_blank" rel="noopener">JaegerAI</a>
+      </div>
+      <div class="foot-col">
+        <div class="foot-h">Jenkins Robotics</div>
+        <a href="https://jenkinsrobotics.com" target="_blank" rel="noopener">jenkinsrobotics.com</a>
+        <a href="https://jenkinsrobotics.github.io" target="_blank" rel="noopener">Project index</a>
+        <a href="https://discord.gg/sAnE5pRVyT" target="_blank" rel="noopener">Discord</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Intersection-observer reveal — fades each section in once.
+  const reveal = (entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+      }
+    }
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(reveal, { threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.hero, section').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.hero, section').forEach(el => el.classList.add('in'));
+  }
+</script>
+
 </body>
 </html>
