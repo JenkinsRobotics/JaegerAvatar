@@ -1,3 +1,13 @@
+# Release 0.5.0 — December 2, 2026
+
+Published on `master` and tagged `v0.5.0`. The app is Jaeger Agent 1.6.2's
+desktop (pin `fdf3357`, tag `v1.6.2`): in-app update discovery, menu bar status
+with a "needs you" highlight, the app named Jaeger Avatar in its sidebar, window
+and menu bar, and scheduled reminders that can be marked done or paused from the
+chat. Packs, the Packs space and pushing packs are unchanged from 0.4.0. It is a
+source release: no desktop installer. Checks run: `scripts/check_site.py`,
+`git diff --check`, pack validation and the 146 unit tests.
+
 # Release 0.4.0 — December 2, 2026
 
 Published on `master` and tagged `v0.4.0`; the previous release there was 0.2.0.

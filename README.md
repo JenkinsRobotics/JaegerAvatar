@@ -2,7 +2,7 @@
 <p align="center"><strong>A character, a voice, a place to perform.</strong></p>
 <p align="center"><a href="https://jenkinsrobotics.github.io/JaegerAvatar/">Project website</a> · <a href="dev/docs/reality/STATUS.md">Current status</a> · <a href="dev/docs/vision/ARCHITECTURE.md">Architecture</a></p>
 
-**Release 0.4.0** (December 2, 2026). The release branch is `master`; ongoing work uses `dev`.
+**Release 0.5.0** (December 2, 2026). The release branch is `master`; ongoing work uses `dev`.
 
 Jaeger Avatar is the application for developing and testing avatar packs: 58
 packs and 117 looks in `avatars/`. It opens **Jaeger Agent 1.6.2's desktop app**
