@@ -5,7 +5,7 @@
 **Release 0.4.0** (December 2, 2026). The release branch is `master`; ongoing work uses `dev`.
 
 Jaeger Avatar is the application for developing and testing avatar packs: 58
-packs and 117 looks in `avatars/`. It opens **Jaeger Agent 1.6.1's desktop app**
+packs and 117 looks in `avatars/`. It opens **Jaeger Agent 1.6.2's desktop app**
 on those packs, so any of them can be worn, talked with and shown on display
 windows, and it adds the **Packs space**: tools for seeing how a pack works,
 previewing every look, browsing assets and editing a pack with checks. Packs
@@ -21,7 +21,7 @@ from source; there is no desktop installer.
 ./run.sh --studio        # the older Studio (see below)
 ```
 
-**The app** (since December 2, 2026) is Jaeger Agent 1.6.1's desktop app,
+**The app** (since December 2, 2026) is Jaeger Agent 1.6.2's desktop app,
 started on this repository (`jaeger_agent.ui.desktop --project`): the same
 application as Jaeger Agent's own, with every page it has (Chat with saved
 chats and tabs, Agent space, Scheduled, Customize, Animatronics, Robot, Avatar

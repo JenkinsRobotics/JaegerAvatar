@@ -2,7 +2,7 @@
 
 Published on `master` and tagged `v0.4.0`; the previous release there was 0.2.0.
 It carries the work recorded below since then: packs in `avatars/` (58 packs,
-117 looks), the app as Jaeger Agent 1.6.1's desktop started on this repository,
+117 looks), the app as Jaeger Agent 1.6.2's desktop started on this repository,
 the Packs space, and pushing packs to Jaeger Agent. README and the project
 website describe this release. It is a source release: no desktop installer.
 Checks run for the release: `scripts/check_site.py`, `git diff --check`, the
@@ -18,6 +18,13 @@ The Agent pin is the 1.5.1 release (`29f50b6`, tag `v1.5.1`), which adds
 `--project` and `--title`; the app's windows are titled Jaeger Avatar. Implemented in JaegerAgent; this
 repository changes `run.sh`, its test, the pin and these documents. The Packs
 space (`--packs`) and the older Studio (`--studio`) are unchanged.
+
+# Agent 1.6.2 pin — December 2, 2026
+
+The Agent pin is the 1.6.2 release (`fdf3357`, tag `v1.6.2`): the menu bar item
+shows status and says when a person is needed, Settings > Mac app can rename
+the app, and a scheduled reminder can be marked done or paused from the chat.
+`run.sh` is unchanged. Reinstalled into `.agent-venv`.
 
 # Agent 1.6.1 pin — December 2, 2026
 
