@@ -1,8 +1,10 @@
-/** Record the avatar: her frames (the stream every output reads) into a video file, from a button in the avatar view's floating bar. */
+/** Record the avatar: her frames (the stream every output reads) and her voice (recordSound.ts) into a video file, from a button
+ *  in the avatar view's floating bar. */
 import { useEffect, useRef, useState } from "react";
 import { frames } from "./robot/StreamView";
+import { recordSound } from "./recordSound";
 
-const TYPES = ["video/mp4;codecs=avc1", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+const TYPES = ["video/mp4;codecs=avc1,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
 
 export function AvatarRecord({ name }: { name: string }) {
   const [since, setSince] = useState(0), [, tick] = useState(0), [error, setError] = useState("");
@@ -23,6 +25,8 @@ export function AvatarRecord({ name }: { name: string }) {
     const ending = stop.current = new AbortController(), canvas = document.createElement("canvas"), g = canvas.getContext("2d")!;
     let recorder: MediaRecorder | null = null;
     const chunks: Blob[] = [];
+    const sound = recordSound(ending.signal);   // now, in the click
+    sound.ended.catch(e => { if (!ending.signal.aborted) setError(`Recording without her voice: ${(e as Error).message}`); });
     setError(""); setSince(Date.now());
     try {
       for await (const { width, height, bytes } of frames("/api/avatar/stream", ending.signal)) {
@@ -31,15 +35,17 @@ export function AvatarRecord({ name }: { name: string }) {
         for (let i = 0, j = 0; j < bytes.length; i += 4, j += 3) { data[i] = bytes[j]; data[i + 1] = bytes[j + 1]; data[i + 2] = bytes[j + 2]; data[i + 3] = 255; }
         g.putImageData(picture, 0, 0);
         if (!recorder) {
-          recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 6_000_000 });
+          const stream = canvas.captureStream(30); stream.addTrack(sound.track);
+          recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6_000_000 });
           recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
           recorder.start(1000);
         }
       }
     } catch (e) { if (!ending.signal.aborted) setError((e as Error).message || "The recording stopped."); }
     setSince(0); stop.current = null;
-    if (!recorder) return;
+    if (!recorder) return ending.abort();
     await new Promise(done => { recorder!.onstop = done; recorder!.stop(); });
+    ending.abort();   // a recording that ended by itself (a new size) still has its sound open
     if (!chunks.length) return;
     const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob(chunks, { type })),
       download: `${name || "avatar"}-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.${type!.includes("mp4") ? "mp4" : "webm"}` });
@@ -48,7 +54,7 @@ export function AvatarRecord({ name }: { name: string }) {
   const seconds = since ? Math.floor((Date.now() - since) / 1000) : 0;
   return <>
     <button type="button" className="avatar-record" aria-pressed={!!since} aria-label={since ? "Stop recording and save the video" : "Record the avatar"}
-      title={error || (since ? "Stop and save the video" : "Record the avatar (video, no sound yet)")} onClick={() => since ? stop.current?.abort() : void record()}>
+      title={error || (since ? "Stop and save the video" : "Record the avatar with her voice")} onClick={() => since ? stop.current?.abort() : void record()}>
       <i aria-hidden="true" />{since ? <span>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span> : null}
     </button>
     {error ? <span className="sr-only" role="alert">{error}</span> : null}

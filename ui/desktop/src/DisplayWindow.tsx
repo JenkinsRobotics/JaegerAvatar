@@ -1,9 +1,12 @@
 // A display window (/?surface=display): the avatar view in a window of its own, with the same buttons as in the
 // chat, plus opening the chat and voice mode. It draws the avatar itself, so it does not depend on any other
-// window being open. Opened from the avatar view or the Outputs page.
+// window being open. Opened from the avatar view or the Outputs page. An output window (?bg=green or ?bg=clear, or
+// one of the two output displays) is her alone instead: AvatarOutput.tsx.
 import { useEffect, useState } from "react";
 import { type Settings } from "./App";
 import { Avatar } from "./Avatar";
+import { AvatarOutput } from "./AvatarOutput";
+import { outputBg } from "./robot/pages/outputs/outputWindow";
 import { api } from "./api";
 import { Icon } from "./app-shell/AppShell";
 import { inVoiceMode, setVoiceMode } from "./voiceMode";
@@ -16,6 +19,11 @@ const openChat = () => {
 };
 
 export function DisplayWindow() {
+  const output = outputBg(location.search);
+  return output ? <AvatarOutput bg={output} /> : <AvatarDisplay />;
+}
+
+function AvatarDisplay() {
   const [settings, setSettings] = useState<Settings>(), [waiting, setWaiting] = useState(false), [error, setError] = useState("");
   useEffect(() => {
     const read = () => api<Settings>("/api/settings").then(setSettings, () => undefined);   // other windows change them

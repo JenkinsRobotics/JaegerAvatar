@@ -2,6 +2,7 @@
 import type { Panel } from '../../avatar.ts';
 import { deviceName, type AudioDevice, type Output, type Voice } from './outputs.ts';
 import { OutputPreview } from './OutputPreview.tsx';
+import { outputOf, outputUrl } from './outputWindow.ts';
 import { SIZES, type VirtualDisplay } from './virtualDisplays.ts';
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 export function OutputDetails({ output, viewer, panel, display, startup, canStartUp, voice, devices, busy, onSwitch, onDisplay, onStartup, onRemove, onVoice, go }: Props) {
   const sound = output.type === 'speaker' || output.type === 'microphone', input = output.type === 'microphone';
   const chosen = voice ? (input ? voice.input_device : voice.output_device) : null;
+  const alone = outputOf(output.id);   // an output window: her alone on green or on nothing
   return (
     <>
       <div className="output-art output-big"><OutputPreview output={output} viewer={viewer} order={panel?.order ?? 'RGB'} live /></div>
@@ -25,6 +27,11 @@ export function OutputDetails({ output, viewer, panel, display, startup, canStar
         <label className="output-field"><span>Name</span><input disabled={busy} value={display.name} maxLength={40} onChange={e => onDisplay({ ...display, name: e.target.value })} /></label>
         <label className="output-field"><span>Size</span><select disabled={busy} value={display.size} onChange={e => onDisplay({ ...display, size: +e.target.value })}>{SIZES.map(s => <option key={s} value={s}>{s} × {s}</option>)}</select></label>
         {canStartUp ? <label className="output-field"><span>Open at startup, where I leave it</span><input type="checkbox" role="switch" className="output-switch" disabled={busy} checked={startup} onChange={e => onStartup(display, e.target.checked)} /></label> : null}
+        {alone ? <>
+          <dl><dt>Shows</dt><dd>The avatar alone, {alone === 'green' ? 'on green' : 'on a transparent background'}</dd>
+            <dt>OBS browser source</dt><dd><code>{outputUrl(alone)}</code></dd></dl>
+          <button className="ghost" onClick={() => void navigator.clipboard.writeText(outputUrl(alone)).catch(() => undefined)}>Copy the address for OBS</button>
+        </> : null}
         <button className="ghost" disabled={busy} onClick={() => onRemove(display)}>Remove display</button>
       </> : null}
       {sound && voice ? <>

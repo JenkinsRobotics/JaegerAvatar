@@ -106,12 +106,48 @@ Moved so far, the voices:
   Run with a silent clip and in unit tests only; nobody has yet heard a song or
   watched her mouth through it. It cuts across the agent if it is speaking.
 
-Still only in the Studio (framed tabs, on its scripted server): the
-demo reel, recording with sound, full-duplex voice, per-device output streams,
-the command log, data flow, the raw event log, camera and mic meters, per-session
-personality dials, the face sheet, webcam and mic tracking, OBS output windows,
-loading a VRM, backdrop and timing options, and keyboard shortcuts. The ones
-drawn by the Studio's in-browser renderers need engine support to move.
+The rest of the Studio, moved on December 7, 2026. The app no longer frames the
+Studio's pages or starts its server; `./run.sh --studio` still opens the older
+Studio on its own, and `ui/studio` and `app/` are still in the repository.
+
+- Recording carries her voice: `backend/avatar_sound.py` hands out what the
+  agent's speaker plays (`/api/avatar/sound`) and the Record button mixes it in.
+- Demo reel (Perform page and the avatar view): the Studio's beats through the
+  Agent's scenes, with chapter, progress, pause between beats and an optional
+  sung finale. Moves a look does not offer are left out.
+- Keyboard shortcuts, app-wide: stream mode, voice mode, record, pause reel and
+  one-key moves. Esc is the full Stop only during a reel.
+- Output windows on green or clear (`/?surface=display&bg=green|clear`) and a
+  Room/Green background choice (`backend/avatar_background.py`).
+- Pages: Data flow (with microphone and camera meters), Avatar inputs (every
+  command she is given, `backend/avatar_commands.py`), Event log, Personality
+  (dials kept per pack in the state folder, `backend/personality.py`), Agent
+  controls (each offered move is a button), How this is animated (face sheet
+  drawn by the engine, PNG export, pack files), Tracking (webcam gaze and mouth,
+  live microphone lip sync).
+- Load a .vrm or .glb from the Avatar library (`backend/pack_import.py`): it
+  becomes a pack `imported_<name>` in the library folder and can be removed.
+
+Run on December 7 against the pinned Agent in headless Chromium on a test port:
+every page above opened without a page error; a move pressed on Agent controls
+and the W key reached the avatar and appeared in Avatar inputs; the face sheet
+drew from the engine; the new routes answered. Not run: anything that makes
+sound (the reel, a recording with her voice), a real camera or microphone, a
+model upload, a turned dial reaching a reply, any of it on `--omni`, and the
+desktop window.
+
+Known not to work or not to exist:
+
+- Green and clear backgrounds still show the room for VRM looks: the engine's
+  room canvas sets `display:block` inline, which beats the rule that hides it
+  (`jaeger_animation/avatar/web/render-vrm.js`). Needs a fix in the animation
+  module. Clear is keyed from green in the page, not true alpha.
+- The engine has no input for: expression level (energy), mood backdrop and
+  calm camera, "on twos" timing, the LED eyes-and-mouth display, or webcam head
+  turn, blink, brows and smile. None of these has a control in the app.
+- On the pinned Agent 1.6.2 there are no per-turn timings, so Data flow shows
+  none, and its requests for them are refused.
+- A pause in the reel waits for the line being spoken to end.
 
 Changed in `ui/desktop` so far:
 
@@ -121,16 +157,9 @@ Changed in `ui/desktop` so far:
 - The view's controls fold into single floating icons that open into their
   buttons: one for the pack's looks (choosing one wears it), one for turning.
 - Record, in the avatar view's floating bar, saves the avatar's frames as a
-  video file. No sound is recorded yet.
+  video file, with her voice (see above).
 - The app icon and page title are Jaeger Avatar's. The menu bar icon is still
   the Agent's.
-- Every Studio page is in the sidebar under Studio and Studio library. They are
-  the Studio's own pages in a frame, served by the Studio's server, which
-  `./run.sh` starts beside the app on port 8790 with scripted replies (no second
-  model) and stops with it. They are not yet rebuilt on the app's agent: the
-  Studio's chat, Agent controls and Agent config act on the Studio's scripted
-  brain, not on the app's.
-
 Checks run: 57 Studio JS tests, 147 Python tests, `scripts/check_site.py`, pack
 validation, and in `ui/desktop` the typecheck, build and 73 unit tests. A browser
 run against the service (then `ui/serve.py`, now `backend/`) with a new state folder showed the view buttons, a

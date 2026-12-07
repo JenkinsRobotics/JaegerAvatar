@@ -11,7 +11,7 @@ This backend's own routes are modules with the Agent's route shape, answer(app, 
 ROUTES below: one subject each, and the place a feature is worked out before it moves into Jaeger Agent or the avatar
 module for every agent to use.
 
-ponytail: host.STATIC, host.MAX_BODY, identity.ASSETS, routes.MODULES, parts.open_part (voice/agent_voice.py) and the
+ponytail: operator_runtime._start_runtime and avatar_selection.manner (personality.py), AvatarView.control/event/play/snapshot and body.on_cue (avatar_commands.py), core.audio.Speaker.play/.stop (avatar_sound.py), host.STATIC, host.MAX_BODY, identity.ASSETS, routes.MODULES, parts.open_part (voice/agent_voice.py) and the
 settings class in avatar_size.py are
 internal names of jaeger_agent. Move to supported options when Jaeger Agent has them; an Agent update can break this
 folder, the only one that may reach in.
@@ -25,11 +25,16 @@ import jaeger_agent.ui.host as host
 import jaeger_agent.ui.identity as identity
 import jaeger_agent.ui.routes as agent_routes
 
+import avatar_background
+import avatar_commands
 import avatar_size
+import avatar_sound
 import avatar_stream
+import pack_import
+import personality
 from voice import agent_voice, routes as voice_routes, sing_routes
 
-ROUTES = [avatar_stream, sing_routes, voice_routes]
+ROUTES = [avatar_background, avatar_commands, avatar_sound, avatar_stream, pack_import, personality, sing_routes, voice_routes]
 LARGEST_BODY = 4_000_000     # bytes: a minute of voice sample as base64 (the Agent's own limit is 256 kB)
 
 
@@ -43,6 +48,8 @@ def main(argv):
         identity.ASSETS = ui / "identity"                         # the screen's own icons
     avatar_size.apply()
     agent_voice.install()
+    avatar_commands.install()
+    personality.install()
     agent_routes.MODULES[:0] = ROUTES
     engine = argparse.ArgumentParser(add_help=False)
     engine.add_argument("--runtime-factory", default="")

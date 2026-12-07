@@ -1,0 +1,6 @@
+/* An output window (AvatarOutput.tsx): the avatar alone on green, or on nothing. Her renderer page is kept in the
+   window, unseen: it is what draws her. */
+.avatar-output { position: fixed; inset: 0; background: #00b140; }
+.avatar-output[data-bg="clear"], html.avatar-output-clear, html.avatar-output-clear body, html.avatar-output-clear #root { background: transparent !important; }
+.avatar-output canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.avatar-output iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }

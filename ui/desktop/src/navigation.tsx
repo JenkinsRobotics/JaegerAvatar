@@ -2,7 +2,6 @@
 import type {ReactNode} from 'react';
 import type {ShellSection} from './app-shell/AppShell';
 import {SETTINGS_ITEMS,SETTINGS_ALIASES} from './settings/catalog';
-import {STUDIO_SECTIONS} from './studio/spaces';
 const item=(id:string,label:string,icon:string,group?:string)=>({id,label,icon,group});
 export function sections(history:(close:()=>void,floating:boolean)=>ReactNode):ShellSection[]{return [
   {id:'chat',title:'Chat',icon:'comment',controls:'conversation-history',items:[{...item('chat','Conversation','comment'),hidden:true}],panel:history},
@@ -10,9 +9,8 @@ export function sections(history:(close:()=>void,floating:boolean)=>ReactNode):S
   {id:'scheduled',title:'Scheduled',icon:'history',items:[item('scheduled','Scheduled tasks','history')]},
   {id:'customize',title:'Customize',icon:'plug',items:[item('integrations','Plugins & integrations','plug'),item('skills','Skills','sparkles'),item('tools','Tools','wrench')]},
   {id:'animatronics',title:'Animatronics',icon:'film',divider:true,items:[item('perform','Stage & cues','play'),item('scenes','Scenes & interactions','film'),item('sequences','Motion sequences','workflow'),item('bitmaps','Bitmap editor','edit'),{...item('editors','All editors','tools'),hidden:true}]},
-  {id:'robot',title:'Robot',icon:'hardware',divider:true,items:[item('device','This robot','hardware'),item('outputs','Outputs','display'),item('system','System','gauge')]},
-  {id:'avatar',title:'Avatar',icon:'character',items:[item('avatars','Avatar library','library'),item('character','Character','character'),item('demo','Pack demo','play'),item('assets','Assets','folder')]},
+  {id:'robot',title:'Robot',icon:'hardware',divider:true,items:[item('device','This robot','hardware'),item('outputs','Outputs','display'),item('system','System','gauge'),item('data-flow','Data flow','workflow'),item('avatar-inputs','Avatar inputs','list'),item('event-log','Event log','history')]},
+  {id:'avatar',title:'Avatar',icon:'character',items:[item('avatars','Avatar library','library'),item('character','Character','character'),item('demo','Pack demo','play'),item('assets','Assets','folder'),item('personality','Personality','gauge'),item('agent-controls','Agent controls','brain'),item('animated','How this is animated','info'),item('tracking','Tracking','camera')]},
   {id:'voice',title:'Voice',icon:'mic',items:[item('voices','Voices','mic'),item('compare','Compare voices','waveform'),item('sing','Sing','audio')]},
-  ...STUDIO_SECTIONS.map((s,i)=>({id:s.id,title:s.title,icon:s.icon,divider:i===0,items:s.items.map(p=>item(p.id,p.label,p.icon))})),
   {id:'settings',title:'Settings',icon:'settings',bottom:true,searchable:true,items:[item('settings-home','All settings','settings'),...SETTINGS_ITEMS.map(s=>({...s,searchText:s.hint})),...Object.keys(SETTINGS_ALIASES).filter(id=>!SETTINGS_ITEMS.some(s=>s.id===id)).map(id=>({...item(id,id,'settings'),hidden:true}))]},
 ];}

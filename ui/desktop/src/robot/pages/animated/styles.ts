@@ -1,0 +1,50 @@
+// How each way of animating a character works, in plain words: the Studio's own descriptions (ui/studio/exhibit.js),
+// by the adapter a look names. `moves` is what drives it; `good` and `hard` are its trade-offs.
+export type Style = { name: string; moves: string; how: string; good: string; hard: string };
+
+export const STYLES: Record<string, Style> = {
+  led: { name: 'Procedural screen face', moves: 'Code, every frame',
+    how: 'Nothing here is a picture. Each eye is one outline of 64 points, and every feeling is a set of numbers for it: width, height, curve, tilt, a heart or star blend. Springs carry the numbers from one feeling to the next, so the shape morphs instead of swapping, and the mouth follows the voice.',
+    good: 'Tiny, sharp at any size, never repeats exactly, any feeling can interrupt any other.', hard: 'Every new look is code to write, not art to draw.' },
+  screen3d: { name: 'Modelled body, procedural face', moves: 'Code drives the face; the body is a 3D model',
+    how: 'The body is a 3D model the renderer lights and turns. Its screen is a drawing surface: the same procedural face as the flat screen robots is painted onto it every frame and wrapped onto the model.',
+    good: 'A real object you can turn, with a face that stays crisp and expressive.', hard: 'Needs a 3D renderer; the body itself only moves where it has joints.' },
+  sdf: { name: 'Code-built 3D (raymarched)', moves: 'Code: maths shapes and a skeleton',
+    how: 'There is no mesh and no texture. The body is made of mathematical shapes (spheres, capsules, cones) melted together, and the graphics card works out every pixel by stepping a ray into them. Feelings and speech change the numbers that size and place each shape; a skeleton of joints poses the body.',
+    good: 'Every expression is continuous, the files are tiny, and the shapes can be anything you can describe.', hard: 'Needs a real GPU, and hand-tuning shapes to match a reference is slow.' },
+  anime: { name: '3D drawn as 2D (cel and ink)', moves: 'Code: one 3D body, flattened',
+    how: 'One true 3D character, shaded with two hard tones and outlined by an ink pass. The head is squashed toward the camera, the trick used by anime-style games, so it reads as a flat drawing from every angle while turning like a solid.',
+    good: 'Turns without breaking proportions, which layered 2D art cannot do.', hard: 'Needs a GPU; the drawn look depends on careful tuning.' },
+  vector: { name: 'Procedural vector drawing', moves: 'Code: 2D shapes',
+    how: 'A flat drawing made of curves the code draws each frame: head, hair, eyes, brows and mouth are paths whose points come from the rig, so every expression and every mouth shape is drawn fresh.',
+    good: 'Light enough for anything, resolution-free, every part responds.', hard: 'Only faces the front; detail costs code.' },
+  vrm: { name: 'Artist-made 3D model', moves: 'A sculpted model with bones and blend shapes',
+    how: 'An artist built this as a mesh with textures, a skeleton and blend shapes: sculpted copies of the face for each mouth and eye pose. The rig sets bone angles and how much of each blend shape to mix in, so the art does the looking and the code does the timing.',
+    good: 'Looks as good as the artist made it; the standard format works in Blender and games.', hard: 'Each new expression has to be sculpted, and the file is large.' },
+  image: { name: 'Still image', moves: 'Nothing; it is one picture',
+    how: 'A single drawn or rendered picture, shown as it is. It is what the character looks like at its best, used for the library card and for previews.',
+    good: 'Exactly what the artist intended.', hard: 'Cannot change expression, talk or turn.' },
+  video: { name: 'Pre-recorded clips', moves: 'Playback of recorded frames',
+    how: 'Each expression was animated or filmed ahead of time and saved as a short video. The player picks the clip that fits the moment and plays it; talking switches between an open- and closed-mouth version.',
+    good: 'Any look at all, with every frame exactly as made.', hard: 'Only the moments someone recorded; large files; nothing in between.' },
+  sprite: { name: 'Sprite sheet', moves: 'Frames picked from a grid',
+    how: 'One image holds a grid of frames. The player shows one cell at a time: a cell per expression, a row per mouth state, and short strips of frames that play in order to get from one expression to another.',
+    good: 'Exact pixel art, cheap to show on small screens and LED matrices.', hard: 'Only the frames drawn; smoothness costs more frames.' },
+  gif: { name: 'Animated GIF', moves: 'A looped strip of frames',
+    how: 'A GIF is a sprite sheet stored as a looping animation: every frame is a whole picture, played at a fixed speed, over and over.',
+    good: 'Plays anywhere with no code at all.', hard: 'One loop only; it cannot react, talk or change feeling.' },
+  bitmap: { name: 'Bitmap faces', moves: 'Pixel maps swapped by name',
+    how: 'Each face is a grid of on/off pixels sized for a tiny display, for example 72 x 32. The player shows the bitmap named for the moment (neutral, happy, closed, looking down) and swaps between them.',
+    good: 'Fits the smallest, cheapest screens and microcontrollers.', hard: 'Blocky, and it jumps between faces instead of moving.' },
+  // The Studio said this one ran only on the robot; the engine plays it here now, so those two sentences are ours.
+  math: { name: 'Procedural script', moves: 'A program run every frame',
+    how: 'A small program that draws the face from formulas, frame by frame. Nothing in the pack is a picture of it.',
+    good: 'Endless variety from very little code.', hard: 'Every new look is code to write, not art to draw.' },
+  look: { name: 'Screen look', moves: 'Settings for a procedural screen',
+    how: 'Not a body: a frozen set of style settings (eye shape, mouth shape, colours) that any display robot can wear. The same character looks identical on every screen that wears it.',
+    good: 'Locked by fingerprints, so it never drifts.', hard: 'Needs a body with a screen to show on.' },
+};
+// ponytail: jaeger-head, pillbot and vector-clip have no description here yet (the Studio had none); they show their adapter only.
+const ADAPTER: Record<string, string> = { 'nori-led': 'led', 'kin-momo': 'screen3d', 'nori-3d': 'sdf', 'nori-anime': 'anime', 'jaeger-study': 'vector', 'nori-vrm': 'vrm', 'kin-vrm': 'vrm',
+  sprite: 'sprite', gif: 'gif', bitmap: 'bitmap', math: 'math', video: 'video', image: 'image', 'screen-face': 'look' };
+export const styleOf = (adapter: string): Style | undefined => STYLES[ADAPTER[adapter] ?? ''];

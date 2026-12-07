@@ -1,11 +1,9 @@
-import { STUDIO_SPACES } from "../studio/spaces";
 import { PAGES } from '../robot/pages/registry';
 import { SETTINGS_ITEMS, SETTINGS_ALIASES } from '../settings/catalog';
 export const TITLES: Record<string, string> = {
   ...Object.fromEntries(SETTINGS_ITEMS.map(p => [p.id, p.label])),
   "settings-home": "Settings", goals: "Goals", scheduled: "Scheduled tasks", scenes: "Scenes & interactions", sequences: "Motion sequences", bitmaps: "Bitmap editor",
   ...Object.fromEntries(PAGES.map(p => [p.id, p.label])),
-  ...Object.fromEntries(STUDIO_SPACES.map(s => [s.id, s.label])),
   chat: "Conversation",
   efficiency: "Agent OEE", tasks: "Tasks", board: "Work board", subagents: "Sub-agents", cadence: "Autonomy", proposals: "Proposals",
   device: "This robot",

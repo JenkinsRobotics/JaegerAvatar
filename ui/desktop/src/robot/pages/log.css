@@ -1,0 +1,8 @@
+/* A live log, one line a row, newest first: the Avatar inputs and Event log pages. */
+.robot-ui .tool-page .log { display: grid; gap: 2px; max-height: 70vh; overflow-y: auto; font: 12.5px/1.45 ui-monospace, Menlo, monospace; }
+.robot-ui .tool-page .log .line { display: grid; grid-template-columns: 96px 130px minmax(0, 1fr); gap: 10px; align-items: start; }
+.robot-ui .tool-page .log .line > :first-child { color: var(--aether-color-text-dim); }
+.robot-ui .tool-page .log .line > :nth-child(2) { color: var(--aether-color-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.robot-ui .tool-page .log .line > :last-child { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.robot-ui .tool-page .log .line.bad > :last-child { color: var(--aether-color-warn, #e5a23c); }
+.robot-ui .tool-page .log summary { cursor: pointer; }

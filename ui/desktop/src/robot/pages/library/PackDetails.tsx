@@ -9,6 +9,7 @@ export function PackDetails({
   onPlay,
   onWear,
   onOpen,
+  onRemove,
 }: {
   pack: Shelf;
   worn: string;
@@ -16,6 +17,8 @@ export function PackDetails({
   onPlay: (l: Look) => void;
   onWear: (l: Look) => void;
   onOpen: () => void;
+  /** Given for a model loaded from a file: the one kind of pack that can be removed here. */
+  onRemove?: () => void;
 }) {
   return (
     <>
@@ -65,6 +68,11 @@ export function PackDetails({
           );
         })}
       </ul>
+      {onRemove ? (
+        <button className="ghost" disabled={changing} onClick={onRemove}>
+          Remove this model
+        </button>
+      ) : null}
     </>
   );
 }

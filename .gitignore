@@ -75,3 +75,4 @@ app/evidence/
 
 # The app's own state (settings changed in the app, the agent's workspace and log)
 .jaeger-avatar/
+avatars/imported_*/

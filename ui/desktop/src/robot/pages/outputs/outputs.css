@@ -25,3 +25,4 @@
 .robot-ui .output-field :is(select, input:not([type=checkbox])) { min-width: 0; max-width: 170px; padding: 4px 8px; font: inherit; color: var(--aether-color-text); background: transparent; border: 1px solid var(--aether-color-border-control); border-radius: var(--aether-radius-button); }
 @media (prefers-reduced-motion: reduce) { .robot-ui input.output-switch, .robot-ui input.output-switch::after { transition: none; } }
 .robot-ui .output-grid .output-art iframe { pointer-events: none; }   /* a click chooses the card; the live view is in Details */
+.robot-ui .output-details dd code { overflow-wrap: anywhere; }

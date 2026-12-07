@@ -5,7 +5,11 @@ import { Icon } from "./app-shell/AppShell";
 import { AvatarTools } from "./AvatarTools";
 import { AvatarViews } from "./AvatarViews";
 import { AvatarLooks } from "./AvatarLooks";
+import { AvatarBackgrounds } from "./AvatarBackgrounds";
+import { AvatarOutputWindows } from "./AvatarOutputWindows";
+import { useAvatarBackground, withBackground } from "./avatarBackground";
 import { AvatarRecord } from "./AvatarRecord";
+import { ReelControl } from "./robot/pages/perform/ReelControl";
 import { useAvatarTools } from "./useAvatarTools";
 import { api } from "./api";
 export type AvatarSettings = {
@@ -60,6 +64,7 @@ export function Avatar({
   const [error, setError] = useState("");
   const tools = useAvatarTools(`${settings.pack}/${settings.representation}/${view.url}`);
   const panel = useRef<HTMLElement>(null);
+  const { background, choose } = useAvatarBackground();
   useEffect(() => { if (!setup) setDraft(settings); }, [settings, setup]);
   useEffect(() => {
     let active = true;
@@ -145,13 +150,15 @@ export function Avatar({
       )}
       {view.url && !saving ? (
         <>
-          <iframe title="Avatar renderer" src={view.renderer_url || view.url} />
+          <iframe title="Avatar renderer" src={view.renderer_url ? withBackground(view.renderer_url, background) : view.url} />
           {/* On the view itself, as in the Studio: the whole screen for her, and how she is turned. */}
           {document.fullscreenEnabled ? <button type="button" className="avatar-stream" title="Only the avatar, on the whole screen (Esc leaves)"
             onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : panel.current?.requestFullscreen())}>Stream mode</button> : null}
           <div className="avatar-controls">
             <AvatarLooks pack={view.catalog.find(p => p.id === settings.pack)} current={settings.representation} busy={saving} onChoose={representation => void save({ ...settings, representation })} />
             <AvatarViews tools={tools} />
+            {view.renderer_url ? <AvatarBackgrounds background={background} onChoose={b => void choose(b)} /> : null}
+            {popped ? null : <AvatarOutputWindows onError={setError} />}
           </div>
         </>
       ) : (
@@ -170,6 +177,7 @@ export function Avatar({
           onClick={() => void popOutAvatar()}><Icon name="window" /></button> : null}
         <AvatarTools tools={tools} />
         {view.url ? <AvatarRecord name={settings.pack} /> : null}
+        {view.url ? <ReelControl compact /> : null}
         {extra}
         <button type="button" aria-label="Configure avatar" title="Avatar settings" aria-expanded={setup} disabled={saving} onClick={() => {setDraft(settings); setSetup(!setup);}}><Icon name="settings" /></button>
         {onClose ? <button type="button" aria-label="Close the avatar view" title="Close the avatar view" onClick={onClose}><Icon name="close" /></button> : null}

@@ -3,6 +3,7 @@
 // details, where it is switched, opened, changed or removed. Trying out a pack is the Pack demo page.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../api';
+import { useAvatarBackground, withBackground } from '../../../avatarBackground';
 import { Icon } from '../../../app-shell/AppShell';
 import type { Device, Settings } from '../../../types';
 import { settings as loadRobot, type Panel } from '../../avatar.ts';
@@ -28,6 +29,7 @@ export function Outputs({ go }: { go: (id: string) => void }) {
   const [details, setDetails] = useState(() => localStorage.getItem('outputs-details') !== '0');
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const { background } = useAvatarBackground();
 
   useEffect(() => {
     const slow = () => {
@@ -64,7 +66,8 @@ export function Outputs({ go }: { go: (id: string) => void }) {
   };
   const create = () => { const next = added(displays, 512); keep(next); setChosen(next[next.length - 1].id); setDetails(true); localStorage.setItem('outputs-details', '1'); setFind(''); setKind(k => (k === 'sound' ? 'all' : k)); };
   const remove = (d: VirtualDisplay) => { void run(async () => { setStartupIds(await setStartup(d, false)); await closeWindow(d.id); keep(displays.filter(r => r.id !== d.id)); setChosen(''); }); };
-  const viewer = avatar?.renderer_url || avatar?.url || '';   // the avatar's own page: it draws without another window open
+  // The avatar's own page: it draws without another window open, and with the background every page showing her has.
+  const viewer = avatar?.renderer_url ? withBackground(avatar.renderer_url, background) : avatar?.url || '';
 
   return (
     <div className="library outputs">

@@ -88,12 +88,6 @@ if [ "${1:-}" != "--studio" ]; then
     pids=$!
     until curl -fs http://127.0.0.1:8796/health >/dev/null 2>&1; do kill -0 $pids 2>/dev/null || break; sleep 0.2; done
   fi
-  # The app's Studio section still shows the older Studio's pages from the Studio's own server, started here beside
-  # the app. It answers with scripted replies, so no second model is loaded. JAEGER_AVATAR_STUDIO=0 leaves it out.
-  if [ -x .venv/bin/python ] && [ "${JAEGER_AVATAR_STUDIO:-1}" != 0 ]; then
-    .venv/bin/python -m jaeger_avatar --browser --scripted --port 8790 >.jaeger-avatar/studio.log 2>&1 &
-    pids="$pids $!"
-  fi
   "${JAEGER_AGENT_PYTHON:-.agent-venv/bin/python}" -m jaeger_agent.ui.desktop --project "$PWD" --state-dir "$PWD/$state" --port 8796 --title "Jaeger Avatar" $engine "$@"
   exit $?
 fi

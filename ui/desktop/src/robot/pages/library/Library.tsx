@@ -1,6 +1,6 @@
 // Avatar library: every shipped pack as a gallery or a list. The Details panel beside it shows the chosen pack, where
 // a look can be opened in a virtual player or worn as the avatar.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Look } from "../../players.ts";
 import {
   rememberCharacter,
@@ -9,7 +9,10 @@ import {
 } from "../../usePackLibrary";
 import { arrange, DEMO_LOOK, type Kind, type Sort } from "../../packs.ts";
 import { Icon } from "../../../app-shell/AppShell";
+import { said } from "../../api.ts";
 import { BarMenu } from "./BarMenu.tsx";
+import { imported, removeModel, type Imported, type Loaded } from "./importModel.ts";
+import { LoadModel } from "./LoadModel.tsx";
 import { PackDetails } from "./PackDetails.tsx";
 import { PackGallery } from "./PackGallery.tsx";
 import { PackList } from "./PackList.tsx";
@@ -41,8 +44,16 @@ export function Library({
     note,
     changing,
     loading,
+    refresh,
     activate: wear,
   } = usePackLibrary();
+  // Models loaded from a file: null while the backend has no import route, and then no control is shown.
+  const [models, setModels] = useState<Imported | null>(null),
+    [modelNote, setModelNote] = useState("");
+  const listModels = () => imported().then(setModels, () => setModels(null));
+  useEffect(() => {
+    void listModels();
+  }, []);
   const [find, setFind] = useState(""),
     [kind, setKind] = useState<Kind>("all"),
     [sort, setSort] = useState<Sort>({ by: "name", down: false });
@@ -67,6 +78,21 @@ export function Library({
   const show = (v: View) => {
     setView(v);
     localStorage.setItem("library-view", v);
+  };
+  const loaded = async (model: Loaded) => {
+    await Promise.all([refresh(), listModels()]);
+    choose(model.pack);
+    await wear({ pack: model.pack, key: model.look });
+  };
+  const remove = async (pack: string) => {
+    if (!window.confirm(`Remove ${pack} and its model file from the avatar library?`)) return;
+    try {
+      await removeModel(pack);
+      setModelNote("");
+      await Promise.all([refresh(), listModels()]);
+    } catch (e) {
+      setModelNote(said(e));
+    }
   };
   const play = (l: Look) => {
     sessionStorage.setItem(DEMO_LOOK, `${l.pack}/${l.key}`);
@@ -115,6 +141,9 @@ export function Library({
               { id: "list", label: "List view", icon: "list" },
             ]}
           />
+          {models ? (
+            <LoadModel limits={models} onLoaded={loaded} tell={setModelNote} />
+          ) : null}
           <button
             className="bar-button"
             aria-pressed={details}
@@ -128,9 +157,9 @@ export function Library({
           </button>
         </span>
       </div>
-      {note ? (
+      {modelNote || note ? (
         <p className="note" role="status">
-          {note}
+          {modelNote || note}
         </p>
       ) : null}
       <div className="library-body">
@@ -171,6 +200,11 @@ export function Library({
               onPlay={play}
               onWear={wear}
               onOpen={() => openCharacter(open.pack)}
+              onRemove={
+                models?.packs.includes(open.pack)
+                  ? () => void remove(open.pack)
+                  : undefined
+              }
             />
           </aside>
         ) : null}

@@ -41,8 +41,7 @@ import "./panes.css";
 import "./robot/app.css";
 import { Editors } from "./robot/pages/editors/Editors";
 import { PAGES } from "./robot/pages/registry";
-import { STUDIO_SPACES } from "./studio/spaces";
-import { StudioFrame } from "./studio/StudioFrame";
+import { useShortcuts } from "./robot/pages/perform/shortcuts";
 import { settingsRoute } from "./settings/SettingsRoutes";
 import { SETTINGS_ALIASES, isSettingsRoute, settingsTarget } from "./settings/catalog";
 import { usePreferences } from "./settings/preferences";
@@ -57,6 +56,7 @@ export { api } from "./api";
 
 
 export function App({ compact = false, body }: { compact?: boolean; body?: BodyConfig }) {
+  useShortcuts();
   return body ? <BodySession config={body} /> : <OperatorApp compact={compact} />;
 }
 
@@ -328,8 +328,6 @@ function OperatorApp({ compact = false }: { compact?: boolean }) {
   if (settings) content = operatorPage(page, { settings, setSettings, state, act, refresh, setError }) || content;
   const extra = PAGES.find(p => p.id === page);
   if (extra) content = <div className="robot-ui"><extra.Page go={id => { const raw = id === "home" ? "chat" : id; const target = isSettingsRoute(route) ? settingsTarget(raw) : raw; location.hash = target; setPage(target); }} /></div>;
-  const studioSpace = STUDIO_SPACES.find(s => s.id === page);
-  if (studioSpace) content = <StudioFrame page={studioSpace.studio} />;
   if (page === "goals") content = <Workspace key="goals" tick={`${state.status}${state.queued}`} initialTab="goals" />;
   if (page === "scheduled") content = <Scheduled />;
   if (["scenes", "sequences", "bitmaps"].includes(page)) content = <div className="robot-ui"><Editors key={page} initialKind={page === "scenes" ? "scene" : page === "bitmaps" ? "bitmap" : "mscript"} go={id => { location.hash = id === "home" ? "perform" : id; }} /></div>;
