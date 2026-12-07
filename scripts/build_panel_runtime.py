@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0, str(ROOT))
 from jaeger_avatar.character import dynamics, manner, who
-KIN = ROOT / 'app/web/kin'
+KIN = ROOT / 'ui/studio/kin'
 
 
 def _build(output, avatar):

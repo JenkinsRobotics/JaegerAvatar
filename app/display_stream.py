@@ -1,6 +1,6 @@
 """The device streams, outside the browser: what a robot reads to light its own panel.
 
-The page draws each device output at its own size (app/web/hardware.js: JP01's 64 x 64 face and its two 24-LED
+The page draws each device output at its own size (ui/studio/hardware.js: JP01's 64 x 64 face and its two 24-LED
 rings) and posts the frames here while someone is reading that output. A reader gets plain pixels. Each frame is
 8 bytes (width and height as 16-bit numbers, then a frame number as 32-bit, little-endian) followed by
 width x height x 3 bytes of red, green, blue, row by row from the top left. Turning that into a device's own wire

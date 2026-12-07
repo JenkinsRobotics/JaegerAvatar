@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateVectorClip, drawVectorClip, VectorClip} from '../app/web/render-vector-clip.js';
+import {validateVectorClip, drawVectorClip, VectorClip} from '../ui/studio/render-vector-clip.js';
 const square=JSON.parse(fs.readFileSync(new URL('../avatars/jaeger/assets/vector/classic.json',import.meta.url)));
 const data=JSON.parse(fs.readFileSync(new URL('../avatars/mochi/assets/vector/classic.json',import.meta.url)));
 

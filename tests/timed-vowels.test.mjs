@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analyze,markLips,sampleTrack} from '../app/web/voice.js';
-import {Rig} from '../app/web/rig.js';
+import {analyze,markLips,sampleTrack} from '../ui/studio/voice.js';
+import {Rig} from '../ui/studio/rig.js';
 
 test('Kokoro vowel marks shape the mouth and are never mistaken for lip tucks',()=>{
  const audio=Float32Array.from({length:24000},(_,i)=>.3*Math.sin(2*Math.PI*500*i/24000));

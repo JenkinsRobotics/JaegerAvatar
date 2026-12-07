@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { changes } from '../app/web/control-link.js';
+import { changes } from '../ui/studio/control-link.js';
 
 const REST = { attached: true, session: 's', seq: 0, emotion: 'neutral', reaction: '', reaction_seq: 0, act: '', act_seq: 0, gaze: [0, 0], speak: null, speak_seq: 0, speaking: false, stop_seq: 0 };
 const at = o => ({ ...REST, ...o });

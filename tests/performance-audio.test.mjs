@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PerformanceAudio } from '../app/web/embedded/performance-audio.js';
+import { PerformanceAudio } from '../ui/studio/embedded/performance-audio.js';
 let sources=[];
 class Context {
   state='running';currentTime=0;

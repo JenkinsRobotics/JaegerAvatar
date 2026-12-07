@@ -25,7 +25,7 @@ from . import editing, packs_view
 from .bench import Bench
 
 WEB = Path(__file__).resolve().parent / "web"
-THEME = Path(__file__).resolve().parents[2] / "app/web"      # the Studio look: theme.css and the tokens it is built on
+THEME = Path(__file__).resolve().parents[2] / "ui/studio"      # the Studio look: theme.css and the tokens it is built on
 SHARED = {"/theme.css": "theme.css", "/aether-tokens.css": "aether-tokens.css"}
 
 

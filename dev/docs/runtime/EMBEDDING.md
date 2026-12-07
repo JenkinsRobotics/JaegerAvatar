@@ -135,7 +135,7 @@ show the same face. It needs Python and Node 18 or newer, and no browser,
 graphics card or network. With no state for a second the face rests.
 
 Only a face with a look made for the panel can be exported (`native` in
-`app/web/kin/jp01.js`: the waveform, Matrix and T-face). The build runs the
+`ui/studio/kin/jp01.js`: the waveform, Matrix and T-face). The build runs the
 finished folder once and refuses otherwise. The mouth follows `jaw`; the host
 sends it while it plays speech, as Mochi's host does.
 

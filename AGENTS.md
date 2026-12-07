@@ -12,8 +12,16 @@ Read `dev/docs/reality/STATUS.md`, `dev/docs/vision/PRODUCT_SCOPE.md`,
   JaegerAI is an optional connected assistant, not a mandatory dependency.
 - Keep character identity/assets separate from runtime instances, private memory,
   credentials and tool permissions. A pack cannot grant runtime permissions.
-- Reuse supported runtime and client contracts. Never copy JaegerAgent internals,
-  fork JaegerOS or run a second agent for a connected JaegerAI session.
+- Reuse supported runtime and client contracts. Never copy JaegerAgent's runtime
+  internals, fork JaegerOS or run a second agent for a connected JaegerAI session.
+- This repository owns its screens, both in `ui/`. `ui/studio/` is the Studio.
+  `ui/desktop/` is our copy of Jaeger Agent's frontend source (taken from
+  `jaeger-module-agent/ui` at `fdf3357`, v1.6.2): a starting point we edit freely,
+  not a mirror.
+- The backend is `backend/`: the pinned `jaeger_agent` service plus this
+  repository's routes, run as its own process (`./run.sh --backend`). Keep it free
+  of screen logic and keep `ui/` free of Python, so any screen can use it over
+  HTTP. `backend/` is the only place that may reach into the Agent's internals.
 - Preserve existing template references until an implementation task replaces
   them. Do not present example scaffolds as working application code.
 - Keep implemented and planned features distinct in README, site and STATUS.
@@ -24,6 +32,6 @@ Read `dev/docs/reality/STATUS.md`, `dev/docs/vision/PRODUCT_SCOPE.md`,
   For pack changes also run `python3 -m jaeger_avatar.packs validate` and
   `python3 -m unittest discover -s tests -v` after installing requirements-packs.txt.
 
-- UI pages and demos must match the Studio home page. Reuse `app/web/theme.css`
+- UI pages and demos must match the Studio home page. Reuse `ui/studio/theme.css`
   for colors, typography and controls; do not introduce a separate demo theme.
   Portable generated demos should embed that same stylesheet.

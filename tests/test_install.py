@@ -45,6 +45,21 @@ class RunScriptTest(unittest.TestCase):
                          '--state-dir', str(self.dir / '.jaeger-avatar/agent'), '--port 8796', '--title Jaeger Avatar', *more])
 
     # the app
+    def backend(self, *more):
+        return ' '.join(['python backend --no-open --start --project', str(self.dir),
+                         '--state-dir', str(self.dir / '.jaeger-avatar/agent'), '--port 8796', *more])
+
+    def test_the_app_starts_this_repositorys_backend_then_opens_the_window_on_it(self):
+        self.run_sh()
+        (self.dir / 'backend').mkdir(); (self.dir / 'backend/__main__.py').write_text('')
+        self.assertEqual(self.run_sh(again=True)[0], [self.backend(), self.launcher()])
+
+    def test_the_backend_runs_alone_and_hands_out_the_screen_once_it_is_built(self):
+        self.run_sh()
+        self.assertEqual(self.run_sh('--backend', again=True)[0], [self.backend()])
+        (self.dir / 'ui/desktop/dist').mkdir(parents=True); (self.dir / 'ui/desktop/dist/index.html').write_text('')
+        self.assertEqual(self.run_sh('--backend', again=True)[0], [self.backend('--ui ui/desktop/dist')])
+
     def test_a_fresh_checkout_gets_the_agent_and_its_browser_then_starts_the_app(self):
         calls, _ = self.run_sh('--page', 'avatars')
         self.assertEqual(calls, AGENT + [self.launcher('--page avatars')])
@@ -53,6 +68,21 @@ class RunScriptTest(unittest.TestCase):
         self.run_sh()
         self.assertEqual(self.run_sh('--body', '--avatar', 'vita', again=True)[0],
                          [f'python -m jaeger_agent.body.launcher --project {self.dir} --state-dir .jaeger-avatar --avatar vita'])
+
+    def test_omni_runs_the_same_backend_and_window_on_omnis_environment_and_runtime(self):
+        self.run_sh()
+        _, err = self.run_sh('--omni', again=True, ok=False)
+        self.assertIn('No Jaeger Agent Omni environment', err)
+        (self.dir / 'backend').mkdir(); (self.dir / 'backend/__main__.py').write_text('')
+        omni = self.dir / 'bin/python'      # any Python on the path stands in for Omni's
+        shutil.copy(self.dir / 'bin/python3', omni)
+        done = subprocess.run(['/bin/sh', str(self.dir / 'run.sh'), '--omni', '--backend'], capture_output=True, text=True,
+                              env={'PATH': f'{self.dir}/bin:/bin:/usr/bin', 'LOG': str(self.dir / 'log'), 'FAIL': '',
+                                   'JAEGER_OMNI_PYTHON': str(omni)})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual((self.dir / 'log').read_text().splitlines()[-1],
+                         f'python backend --no-open --start --project {self.dir} --state-dir {self.dir}/.jaeger-avatar/omni '
+                         '--port 8796 --runtime-factory jaeger_omni_v2.standard_runtime:create_runtime')
 
     def test_a_second_run_installs_nothing(self):
         self.run_sh()

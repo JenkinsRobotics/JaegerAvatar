@@ -1,3 +1,143 @@
+# Gen5 Companion pack — December 5, 2026
+
+Added `avatars/gen5_companion` to the canonical catalog, with identical copies in
+Jaeger Agent and Omni. It uses the existing `avatar/v1` format and the procedural
+MathScript renderer: speech mouth, gaze, emotions, blink/wink, nod/wave/shake,
+Stop and expiring controls. It carries no model, runtime memory or permissions.
+It needs the local JaegerAnimation update that forwards the controller state
+to procedural packs. Older releases may render its face without those controls.
+The standard Agent frame stream and controls were exercised in automated tests;
+this does not qualify physical robot displays.
+
+# The repository owns its screens in `ui/` — December 4, 2026
+
+Not released. `ui/studio/` is the Studio, moved from `app/web/` with its
+references; its Python server stays in `app/`. `ui/desktop/` is a copy of Jaeger
+Agent's frontend source (`jaeger-module-agent/ui` at `fdf3357`, v1.6.2) that this
+repository changes.
+
+The backend is its own folder and its own process. `backend/` is Jaeger Agent's
+service with this repository's additions (the avatar's frames at
+`/api/avatar/stream`, the 720 x 1280 default size); it holds no screen logic and
+`ui/` holds no Python. `./run.sh --backend` runs it alone on port 8796;
+`./run.sh` builds `ui/desktop` when its source is newer, starts the same backend,
+opens the desktop window on it and stops it when the window closes. A backend
+that is already running is used as it is. `--ui BUILD` makes the backend hand out
+one built screen from its own address, which a browser page needs because the
+service answers only its own pages; another screen is another `--ui` folder
+(`JAEGER_AVATAR_UI`) or a program calling the API. `backend/` sets internal names
+of the pinned `jaeger_agent` package, which an Agent update can break. The
+backend ran alone on a test port with and without a screen; the window joining
+it through `./run.sh` was not exercised.
+
+`./run.sh --omni` (December 6, 2026) runs the same backend and window on Jaeger
+Agent Omni's runtime: full-duplex voice in place of the standard Agent's. It uses
+the Python of an Omni checkout beside this one (`../jaeger-module-omni/.venv`, or
+`JAEGER_OMNI_PYTHON`), which nothing here installs or pins, and keeps its state
+in `.jaeger-avatar/omni`; the first start copies the standard settings and sets
+Omni's model, hearing model, microphone and expression cues
+(`backend/omni_settings.py`). `./run.sh` without the flag is unchanged. Run once
+on this machine: the backend reported ready on `omni-mlx`, Vita was on stage,
+this repository's voice routes answered, and after a page loaded her look she
+offered 17 emotions and 8 actions. Not exercised: a spoken conversation, an
+interruption, a gesture made mid-sentence, or the desktop window itself.
+Playwright had to be added to Omni's environment by hand for the avatar's frames.
+
+The Studio and `app/` are to be deleted once every Studio feature is a backend
+route with a native page in `ui/desktop`. Features are worked out here first, as
+routes any screen or agent can call, before they move into Jaeger Agent or the
+avatar module. A code read on December 4 found 2 of the Studio's 15 tabs fully
+native (Perform, Avatar library), 9 partly and 4 not at all.
+
+Moved so far, the voices:
+
+- `backend/voice/` holds the voice engine and the sound-only lip-sync analysis
+  (moved from `app/`; the Studio's server imports them from there) and routes
+  under `/api/voice/`: the voice list, one line said in one voice with its lip
+  closures and timings, adding a voice from a sample with consent, deleting an
+  added voice, and mouth poses from a sound.
+- `ui/desktop` has a Voice section with two native pages. Voices: hear any voice
+  say a line, give it to the agent, add a voice from a recording or
+  a file, delete an added one. Compare voices: one line in two voices with how
+  long each took, how long it runs, its peak level and lip closures. The framed
+  Compare voices tab is removed.
+- Where the agent's replies are spoken can be chosen. The agent opens its voice
+  through the `tts` slot; `backend/voice/agent_voice.py` puts a router in front
+  of it, so the voice setting names the system: a bare name is the installed
+  Jaeger voice module, `kokoro:<name>` the backend's Kokoro,
+  `chatterbox:default` Chatterbox, `clone:<id>` an added voice. The module
+  speaks the line while a system is loading or fails. Every voice on the Voices
+  page has Give to the agent; the change restarts the agent's runtime.
+- Voices are listed by system (Chatterbox, the backend's Kokoro, the Jaeger
+  voice module's Kokoro, added voices), and Compare voices takes any two, from
+  the same system or different ones. No other system (Piper, a cloud voice) is
+  wired in yet; one is added in `voice_engine.py` and `routes.py`.
+- How the agent listens is on the Voices page: Jaeger Agent's four audio modes
+  (two half duplex, interruptible, full duplex) with whether each can run. On
+  this machine the interruptible and full duplex modes are shown as not ready:
+  they need `pyaec` (`jaeger-agent[multimodal-duplex]`), which is not installed.
+  Nothing measures one mode against another yet.
+- Panels in the new app can be squared (edge to edge, the default) or rounded
+  cards, and the views beside the conversation can be shown, hidden and moved
+  left or right, from the header's "Arrange the panels" button. Both are kept
+  per device. Run in Chromium on a test port, wide and narrow; not in the
+  desktop window. The rounded style covers pages built from panes (chat,
+  workspace, tasks), not every page, and it is not a full theme engine: colours
+  and fonts are unchanged.
+- Limits and what was run: the agent's own voice node, opened as the agent
+  opens it, spoke through the backend's Kokoro and through Chatterbox and fell
+  back to the module, in a script that plays no sound; the agent speaking a
+  reply aloud through a routed voice in the app was not run. Kokoro, Chatterbox
+  and module lines, adding and deleting a voice, lip sync, saving the voice and
+  listening mode, and both pages were run in Chromium on a test port. Speaking
+  with an added voice and recording a sample from the microphone were not. A
+  routed voice gives the agent no lip-closure marks. The Studio's side-by-side
+  mouth preview is not in Compare voices. Added voices and downloaded models
+  stay in `app/.cache` until `app/` goes. `parts.open_part` is an internal name
+  of the Agent.
+- Singing is in the backend (`backend/voice/sing_routes.py`) with a native Sing
+  page: a lyric on a tune in any voice, or a Kokoro voice on the beat or
+  half-sung over a music box. The JaegerLyra singer's routes moved too, but
+  JaegerLyra is not on this machine, so that path was not run. The Studio's
+  fourth singer (the agent's own `[sing:melody]` tag through the old voice
+  loop) has no route here.
+- A clip can be performed as the avatar (`backend/voice/perform.py`): it goes to
+  the agent's own speaker and avatar outputs. Sing and the Voices page use it.
+  Run with a silent clip and in unit tests only; nobody has yet heard a song or
+  watched her mouth through it. It cuts across the agent if it is speaking.
+
+Still only in the Studio (framed tabs, on its scripted server): the
+demo reel, recording with sound, full-duplex voice, per-device output streams,
+the command log, data flow, the raw event log, camera and mic meters, per-session
+personality dials, the face sheet, webcam and mic tracking, OBS output windows,
+loading a VRM, backdrop and timing options, and keyboard shortcuts. The ones
+drawn by the Studio's in-browser renderers need engine support to move.
+
+Changed in `ui/desktop` so far:
+
+- The avatar view fills its pane and has the Studio's buttons on it (Stream
+  mode, front, three-quarter, side, back, whole body). New installs draw the
+  avatar at 720 x 1280 in place of a 512 square.
+- The view's controls fold into single floating icons that open into their
+  buttons: one for the pack's looks (choosing one wears it), one for turning.
+- Record, in the avatar view's floating bar, saves the avatar's frames as a
+  video file. No sound is recorded yet.
+- The app icon and page title are Jaeger Avatar's. The menu bar icon is still
+  the Agent's.
+- Every Studio page is in the sidebar under Studio and Studio library. They are
+  the Studio's own pages in a frame, served by the Studio's server, which
+  `./run.sh` starts beside the app on port 8790 with scripted replies (no second
+  model) and stops with it. They are not yet rebuilt on the app's agent: the
+  Studio's chat, Agent controls and Agent config act on the Studio's scripted
+  brain, not on the app's.
+
+Checks run: 57 Studio JS tests, 147 Python tests, `scripts/check_site.py`, pack
+validation, and in `ui/desktop` the typecheck, build and 73 unit tests. A browser
+run against the service (then `ui/serve.py`, now `backend/`) with a new state folder showed the view buttons, a
+saved recording and four Studio pages. The copied Playwright suite in
+`ui/desktop/tests` still expects the Agent's checkout layout and was not run;
+the desktop window opened by `./run.sh` and Safari were not exercised.
+
 # Release 0.5.0 — December 2, 2026
 
 Published on `master` and tagged `v0.5.0`. The app is Jaeger Agent 1.6.2's

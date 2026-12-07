@@ -12,8 +12,8 @@ are not forgotten.
 - `mockups/` holds one static HTML page per tool. Open `mockups/index.html` in a
   browser. The pages redraw each tool's layout, labels and controls in the Studio
   look. Tabs switch and rows highlight. Nothing loads, saves, plays or records.
-- `mockups/reference.css` is a copy of the rules in `app/web/theme.css` and the
-  colour tokens it needs from `app/web/aether-tokens.css`, plus layout. If the
+- `mockups/reference.css` is a copy of the rules in `ui/studio/theme.css` and the
+  colour tokens it needs from `ui/studio/aether-tokens.css`, plus layout. If the
   Studio look changes, copy those rules again.
 
 Bus topic names below are JaegerOS topics as the Qt code used them.

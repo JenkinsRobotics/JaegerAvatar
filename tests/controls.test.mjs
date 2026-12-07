@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { controlsOf } from '../app/web/controls.js';
+import { controlsOf } from '../ui/studio/controls.js';
 
 test('declared controls win and gaps fall back', () => {
   const c = controlsOf({ controls: { actions: ['clap'] } }, { led: false, moves: ['wave'], poses: [] });

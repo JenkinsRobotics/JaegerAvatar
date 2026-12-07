@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0,str(ROOT))
 from jaeger_avatar.character import dynamics, manner, who
-WEB=ROOT/'app/web'
+WEB=ROOT/'ui/studio'
 
 def _build(output, visual_baseline=None):
     output=Path(output)

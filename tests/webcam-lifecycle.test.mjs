@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {start,faceToPuppet} from '../app/web/plugins/webcam/index.js';
+import {start,faceToPuppet} from '../ui/studio/plugins/webcam/index.js';
 const result=(score=.4)=>({faceBlendshapes:[{categories:[{categoryName:'jawOpen',score}]}]});
 const flush=()=>new Promise(r=>setImmediate(r));
 function setup(t,{playError=false}={}){

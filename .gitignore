@@ -19,7 +19,7 @@ ENV/
 
 # Distribution / packaging
 build/
-!app/web/vendor/three/build/
+!ui/studio/vendor/three/build/
 dist/
 *.egg-info/
 *.egg

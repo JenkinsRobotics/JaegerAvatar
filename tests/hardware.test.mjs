@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HARDWARE, hardwareFor } from '../app/web/hardware.js';
+import { HARDWARE, hardwareFor } from '../ui/studio/hardware.js';
 
 test('simulated hardware streams match the real devices', () => {
   const size = (hw, id) => { const o = HARDWARE[hw].outputs.find(x => x.id === id); return [o.w, o.h]; };
@@ -13,8 +13,8 @@ test('simulated hardware streams match the real devices', () => {
   assert.equal(hardwareFor({ rep: { preset: 'truth' } }), null, 'a screen-only character has no hardware stream');
 });
 
-import { frameFor } from '../app/web/hardware.js';
-import { panel } from '../app/web/kin/jp01.js';
+import { frameFor } from '../ui/studio/hardware.js';
+import { panel } from '../ui/studio/kin/jp01.js';
 test('a face with a look made for the panel is streamed as that look, not as the big screen shrunk', () => {
   const P = panel(); P.set(3, 2, [10, 20, 30]);
   const face = HARDWARE.jp01.outputs[0], made = frameFor(face, { stage: { nativeFace: () => P } });
@@ -26,7 +26,7 @@ test('a face with a look made for the panel is streamed as that look, not as the
   assert.equal(frameFor(HARDWARE.mochi.outputs[0], { stage: { nativeFace: () => P } }), null, 'a 64 x 64 look is not sent to a 256 x 256 screen');
 });
 
-import { publish, serverReads } from '../app/web/hardware.js';
+import { publish, serverReads } from '../ui/studio/hardware.js';
 test('frames for an output a robot is reading are posted to the server, one at a time, until it stops reading', async () => {
   const posts = [], tick = () => new Promise(r => setTimeout(r));
   globalThis.BroadcastChannel = class { postMessage() {} };

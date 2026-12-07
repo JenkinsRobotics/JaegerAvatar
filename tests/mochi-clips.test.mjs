@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CLIPS, DURATION } from '../app/web/performances/mochi-scenes.js';
+import { CLIPS, DURATION } from '../ui/studio/performances/mochi-scenes.js';
 
 // A canvas stand-in that fails on any image/video input or non-finite geometry.
 function fakeCtx() {

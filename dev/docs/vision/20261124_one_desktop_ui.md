@@ -66,7 +66,7 @@ copied into each app the same way as the look. No new shared package.
    `./run.sh` opens the window; `--browser` keeps the tab.
    **Done November 24, 2026 (uncommitted).** `jaeger_avatar/window.py` (the window and the media permission) and
    `python -m jaeger_avatar` opening it: the server runs as a child in `--browser` mode and stops when the window
-   closes. Without pywebview the app serves for a browser as before. `app/web/aether-tokens.css` is Aether UI
+   closes. Without pywebview the app serves for a browser as before. `ui/studio/aether-tokens.css` is Aether UI
    0.2.0-alpha.296's default dark tokens, copied; `theme.css` maps the app's variables onto them (accent is now
    Aether's blue). `index.html` still has about 25 hard-coded colours (5 the old teal); left for later because
    another agent was editing that file. Checked: 114 Python tests, 51 JavaScript, site check, 57 packs; the window

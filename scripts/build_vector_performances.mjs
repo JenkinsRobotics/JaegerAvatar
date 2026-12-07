@@ -65,7 +65,7 @@ if(avatar==='mochi'){
 // Keep their generated copies byte-identical; there is only one authoring source.
 if(avatar==='mochi') for(const rel of ['mochi-face.js','mochi-scenes.js',...Object.keys(CLIPS).map(id=>'mochi/'+id+'.js')]){
   const authored=fs.readFileSync(path.join(pack,'source',rel));
-  const target=path.join(root,'app/web/performances',rel);
+  const target=path.join(root,'ui/studio/performances',rel);
   if(process.argv.includes('--check')){if(!authored.equals(fs.readFileSync(target)))throw Error('Stale Studio copy: '+rel);}
   else fs.writeFileSync(target,authored);
 }

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Rig} from '../app/web/rig.js';
-import {faceShapes} from '../app/web/model-map.js';
-import {sampleKin,VOWELS} from '../app/web/lip-sync.js';
+import {Rig} from '../ui/studio/rig.js';
+import {faceShapes} from '../ui/studio/model-map.js';
+import {sampleKin,VOWELS} from '../ui/studio/lip-sync.js';
 
 test('KIN chooses separate vowels while retaining Nori prosody and consonants',()=>{
   const original={open:.6,wide:.1,round:0,teeth:.8,energy:.7,pitch:-.2};
@@ -36,7 +36,7 @@ test('short tracks, silence and out-of-range times remain bounded',()=>{
 });
 
 test('engine-timed closures shut the lips on m/b/p and tuck them on f/v, on time', async () => {
-  const {markLips, sampleTrack} = await import('../app/web/voice.js');
+  const {markLips, sampleTrack} = await import('../ui/studio/voice.js');
   const n = 100, full = () => new Float32Array(n).fill(.8);
   const tr = markLips({hop: .01, open: full(), wide: full(), round: full(), teeth: new Float32Array(n), energy: full(), pitch: new Float32Array(n)},
     [[.3, .325, 'p'], [.7, .75, 'f']]);   // a 25 ms "b": too short for the mouth springs, so it lands past them

@@ -83,9 +83,10 @@ become an unrestricted actuator command.
 ### Where the framework ends, in code
 
 - The framework is `jaeger_avatar/` (packs, catalog, the `avatar-control/v1`
-  Controller and the control link) plus the renderers in `app/web/`.
-- The app's own TTS, STT and agent are `app/voice_engine.py` and
-  `app/agent_bridge.py`, served by `app/server.py`. They are part of the
+  Controller and the control link) plus the renderers in `ui/studio/`.
+- The app's own TTS is `backend/voice/voice_engine.py` (moved from `app/`, which
+  still imports it); its STT and agent are in `app/agent_bridge.py` and
+  `app/server.py`. They are part of the
   product; a JaegerOS app swaps in its own.
 - Nothing in `jaeger_avatar/` imports them. Check:
   `grep -rn "voice_engine\|agent_bridge\|kokoro" jaeger_avatar/` finds nothing.

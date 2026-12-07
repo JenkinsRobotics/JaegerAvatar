@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TruthBody, JOINTS, MOVES } from '../app/web/truth-pose.js';
+import { TruthBody, JOINTS, MOVES } from '../ui/studio/truth-pose.js';
 // Bone lengths and the floor are checked for every move in app/test.mjs; this file checks what each pose means.
 
 const J = n => JOINTS.indexOf(n), at = (p, n) => [p[J(n) * 3], p[J(n) * 3 + 1], p[J(n) * 3 + 2]];

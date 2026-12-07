@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PanelFace } from '../app/web/kin/panel.js';
+import { PanelFace } from '../ui/studio/kin/panel.js';
 
 // JP01's face with no browser: the control state in, the real panel's pixels out.
 const lit = (rgb, y0 = 0, y1 = 64) => { const out = []; for (let y = y0; y < y1; y++) for (let x = 0; x < 64; x++) { const i = (y * 64 + x) * 3; if (Math.max(rgb[i], rgb[i + 1], rgb[i + 2]) > 60) out.push([x, y, rgb[i], rgb[i + 1], rgb[i + 2]]); } return out; };
@@ -42,7 +42,7 @@ test('a face with no look made for the panel is refused when the program starts'
 });
 
 test('a mouth is placed by the height of the screen it is on, so it shows on a wide screen as on a square one', async () => {
-  const { mochiWave } = await import('../app/web/kin/jp01.js');
+  const { mochiWave } = await import('../ui/studio/kin/jp01.js');
   const drawn = (width, height) => {
     const ys = [], none = () => {};
     const ctx = { canvas: { width, height }, save: none, restore: none, beginPath: none, stroke: none, moveTo: (x, y) => ys.push(y), lineTo: (x, y) => ys.push(y) };

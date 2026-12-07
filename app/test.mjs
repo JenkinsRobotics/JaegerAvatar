@@ -1,16 +1,16 @@
 // node test.mjs — fails loudly if the audio->mouth mapping, the parser or the rig break.
 import assert from 'node:assert';
-import { analyze, applyVisemes, synthVowel, synthVocal, synthSing, synthSpeech, sampleTrack, syllabify, melody, singOver, readWav, clipFacts } from './web/voice.js';
-import { parse, Parser, scriptedReply, isIntro, reelFor } from './web/brain.js';
-import { Rig, EMOTIONS } from './web/rig.js';
-import { faceShapes, humanBone, MORPHS, ACTING } from './web/model-map.js';
-import { Vad, Gate, isEcho, toPcm, fromPcm, FRAME, RATE } from './web/ears.js';
-import { MOODS, REACTIONS, FaceAnimator, faceTarget, eyeContour } from './web/eyes.js';
-import { MOVES, sampleMove, moveNow, flightHeight } from './web/motion.js';
-import { HUMANOID, REST, HEAD_HEIGHT, chainsOf } from './web/humanoid.js';
-import { TruthBody, JOINTS as TRUTH_JOINTS } from './web/truth-pose.js';
-import { faceToPuppet } from './web/plugins/webcam/index.js';
-import { mouthFrom } from './web/plugins/lipsync.js';
+import { analyze, applyVisemes, synthVowel, synthVocal, synthSing, synthSpeech, sampleTrack, syllabify, melody, singOver, readWav, clipFacts } from '../ui/studio/voice.js';
+import { parse, Parser, scriptedReply, isIntro, reelFor } from '../ui/studio/brain.js';
+import { Rig, EMOTIONS } from '../ui/studio/rig.js';
+import { faceShapes, humanBone, MORPHS, ACTING } from '../ui/studio/model-map.js';
+import { Vad, Gate, isEcho, toPcm, fromPcm, FRAME, RATE } from '../ui/studio/ears.js';
+import { MOODS, REACTIONS, FaceAnimator, faceTarget, eyeContour } from '../ui/studio/eyes.js';
+import { MOVES, sampleMove, moveNow, flightHeight } from '../ui/studio/motion.js';
+import { HUMANOID, REST, HEAD_HEIGHT, chainsOf } from '../ui/studio/humanoid.js';
+import { TruthBody, JOINTS as TRUTH_JOINTS } from '../ui/studio/truth-pose.js';
+import { faceToPuppet } from '../ui/studio/plugins/webcam/index.js';
+import { mouthFrom } from '../ui/studio/plugins/lipsync.js';
 
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 const vowel = v => { const t = analyze(synthVowel(v)); const m = k => mean([...t[k]].slice(10, 40)); return { open: m('open'), wide: m('wide'), round: m('round') }; };
@@ -318,7 +318,7 @@ for (const led of [true, false]) {
 
 // The node map behind the Data flow window: every wire joins a real output port to a real input port, and events light the right wires.
 {
-  const { STAGES, NODES, WIRES, wiresFor } = await import('./web/flow-graph.js');
+  const { STAGES, NODES, WIRES, wiresFor } = await import('../ui/studio/flow-graph.js');
   for (const w of WIRES) {
     const [a, out] = w.from.split('.'), [b, inp] = w.to.split('.');
     assert(NODES[a]?.out.some(p => p.id === out), `wire starts at a real output: ${w.from}`);
@@ -375,7 +375,7 @@ for (const led of [true, false]) {
     'inside the agent, only the model is in use today');
   assert(NODES.agent.in.some(q => q.id === 'results' && q.off) && NODES.agent.out.some(q => q.id === 'calls' && q.off), 'tool use is a pair of ports, off today');
   // The drawing: wires run only in the gutters and the band between the rows, and never lie on top of one another.
-  const { layout } = await import('./web/flow-graph.js');
+  const { layout } = await import('../ui/studio/flow-graph.js');
   const L = layout(), segs = L.routes.map(r => r.slice(1).map((q, i) => [r[i], q]));
   assert(L.routes.length === WIRES.length && L.routes.every(r => r.length >= 2), 'every wire is routed');
   WIRES.forEach((w, i) => { const [a, out] = w.from.split('.'), [b] = w.to.split('.'), r = L.routes[i];
@@ -392,7 +392,7 @@ for (const led of [true, false]) {
 // With the voice loop on (the default) the map is a different one: hearing, the model, tool use and the voice are
 // sections of the one agent framework node, and the app's own hearing is not in the picture.
 {
-  const { LOOP, wiresFor, layout } = await import('./web/flow-graph.js');
+  const { LOOP, wiresFor, layout } = await import('../ui/studio/flow-graph.js');
   const { STAGES, NODES, WIRES } = LOOP;
   for (const w of WIRES) {
     const [a, out] = w.from.split('.'), [b, inp] = w.to.split('.');
@@ -439,7 +439,7 @@ for (const led of [true, false]) {
   assert(Object.values(L.cards).every(c => c.x >= 0 && c.x + c.w <= L.GW && c.y + c.h <= L.GH) && segs.flat().flat().every(q => q.x > 0 && q.x < L.GW), 'loop map: everything is on the canvas');
 }
 { // Settings says what the voice loop runs on, part by part
-  const { partsLine } = await import('./web/settings.js');
+  const { partsLine } = await import('../ui/studio/settings.js');
   const line = partsLine({ voice: { module: 'jaeger_kokoro_tts', version: '0.13.0', compute: 'mlx', model: 'af_heart' },
     hearing: { module: 'jaeger_whisper_stt', version: '0.14.0', compute: 'metal', model: 'large-v3-turbo' },
     ctx: 32768, tools_enabled: true, max_iterations: 24, tool_list: 'short list', load_s: 16.9 });

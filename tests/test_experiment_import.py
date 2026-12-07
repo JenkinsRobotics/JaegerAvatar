@@ -39,9 +39,9 @@ class RecoveredLibraryTests(unittest.TestCase):
 
     def test_archived_prototypes_are_not_registered_as_working_representations(self):
         packs = validate_catalog(ROOT / "avatars")
-        self.assertEqual(len(packs), 58)
-        self.assertEqual(sum(len(p["profiles"]) for p in packs), 65)
-        self.assertEqual(sum(len(p["representations"]) for p in packs), 117)  # includes omni_core's three views and Mochi Classic Vector
+        self.assertEqual(len(packs), 59)
+        self.assertEqual(sum(len(p["profiles"]) for p in packs), 66)
+        self.assertEqual(sum(len(p["representations"]) for p in packs), 118)  # includes Gen5 Companion's procedural face
         archived = 0
         for pack in packs:
             for key, source in pack["sources"].items():

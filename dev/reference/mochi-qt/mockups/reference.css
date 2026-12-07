@@ -1,16 +1,16 @@
 /* Shared stylesheet for the Mochi Qt reference mockups. Nothing here is application code.
 
    PART 1 is copied, not invented:
-   - the colour tokens are the subset of app/web/aether-tokens.css that these pages use
+   - the colour tokens are the subset of ui/studio/aether-tokens.css that these pages use
      (that file is itself a copy of Aether UI's default dark tokens);
-   - the variable mapping and every .demo-page rule are app/web/theme.css as it stood on
+   - the variable mapping and every .demo-page rule are ui/studio/theme.css as it stood on
      November 30, 2026, minus its @import line, so the pages open from disk with file://.
    To follow a newer Studio look, copy those two blocks again.
 
    PART 2 is layout only (panels, lists, tables, the timeline). It uses the variables from
    part 1 and adds no colours of its own. */
 
-/* ---- PART 1a: tokens, from app/web/aether-tokens.css ---- */
+/* ---- PART 1a: tokens, from ui/studio/aether-tokens.css ---- */
 :root {
   color-scheme: dark;
   --aether-color-bg-app: #111722;
@@ -36,7 +36,7 @@
   --aether-color-error: #ff5a62;
 }
 
-/* ---- PART 1b: app/web/theme.css ---- */
+/* ---- PART 1b: ui/studio/theme.css ---- */
 :root { color-scheme:dark; --bg:var(--aether-color-bg-app); --panel:var(--aether-color-bg-panel); --panel2:var(--aether-color-bg-control); --line:var(--aether-color-border); --ink:var(--aether-color-text); --dim:var(--aether-color-text-dim); --accent:var(--aether-color-accent); --accent-ink:var(--aether-color-text-on-selected); --warm:var(--aether-color-warn); --hot:var(--aether-color-error);
   --hover:var(--aether-color-bg-control-hover); --line-hover:var(--aether-color-border-control-hover); --accent-hover:var(--aether-color-accent-icon); }
 .demo-page {margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;}

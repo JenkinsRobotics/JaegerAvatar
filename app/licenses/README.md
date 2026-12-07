@@ -9,9 +9,9 @@ adapted with the user's authorization; this inventory does not relicense assets.
 | Material | Recorded terms / provenance |
 | --- | --- |
 | Nori/KIN prototype application and procedural characters | User-owned local working trees; exact source hashes recorded. No separate blanket third-party license inferred. |
-| three.js | MIT; `app/web/vendor/three/LICENSE`. |
-| three-vrm | MIT; `app/web/vendor/three-vrm.LICENSE`. |
-| MediaPipe Tasks Vision and face model | Apache-2.0; `app/web/plugins/webcam/LICENSE-mediapipe.txt`. Optional browser plugin. |
+| three.js | MIT; `ui/studio/vendor/three/LICENSE`. |
+| three-vrm | MIT; `ui/studio/vendor/three-vrm.LICENSE`. |
+| MediaPipe Tasks Vision and face model | Apache-2.0; `ui/studio/plugins/webcam/LICENSE-mediapipe.txt`. Optional browser plugin. |
 | Vita | Original VRoid model, license note and embedded metadata preserved in its pack. Source note describes CC0; embedded VRM0 metadata links specific VRoid usage conditions. Both records retained without collapsing them into a new license claim. |
 | Aster | pixiv VRM1 Constraint Twist Sample, with KIN material palette changes. VRM Public License 1.0 and embedded permissions preserved in its pack. |
 | Singer A / Heart samples | Synthetic Kokoro Heart reference and prepared SoulX output from JaegerLyra. Not a newly trained voice model or live generated reel. |

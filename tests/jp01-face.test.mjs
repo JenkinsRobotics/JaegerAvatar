@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FACE_MOODS, faceTarget, drawFace } from '../app/web/kin/eyes.js';
+import { FACE_MOODS, faceTarget, drawFace } from '../ui/studio/kin/eyes.js';
 
 // Records where each eye is centred, in canvas pixels, by tracking translate/scale.
 function recorder(W, H) {
@@ -45,7 +45,7 @@ test('negative or missing clock times do not crash the eye performance', () => {
   for (const t of [-1, -0.01, NaN]) assert.doesNotThrow(() => faceTarget({}, t));
 });
 
-import { WAKE, wakeFace, ringLevels, matrixFace, tFace, FACES } from '../app/web/kin/jp01.js';
+import { WAKE, wakeFace, ringLevels, matrixFace, tFace, FACES } from '../ui/studio/kin/jp01.js';
 const rest = { width: 81, height: 105, x: 0, y: 0, blinkL: 0, blinkR: 0, curve: 0 };
 const litBox = P => { const xs = [], ys = []; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (P.lit(x, y)) { xs.push(x); ys.push(y); } return xs.length ? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] : null; };
 
@@ -72,7 +72,7 @@ test('T-face fills the panel when awake and is dark before the wake', () => {
   for (const k of ['matrix', 'tface', 'ring']) assert.equal(typeof FACES[k].paint, 'function');
 });
 
-import { EMOTES, emoteFor, emoteShapes } from '../app/web/kin/jp01.js';
+import { EMOTES, emoteFor, emoteShapes } from '../ui/studio/kin/jp01.js';
 test('neon emotes follow the mood and each one stays on the screen', () => {
   assert.equal(emoteFor('love'), 'heart'); assert.equal(emoteFor('surprised'), 'wow'); assert.equal(emoteFor('angry'), 'dx');
   assert.equal(emoteFor('shy'), 'uwu'); assert.equal(emoteFor('neutral'), 'smile'); assert.equal(emoteFor('neutral', 'heart'), 'heart');
@@ -84,7 +84,7 @@ test('neon emotes follow the mood and each one stays on the screen', () => {
   const dark = emoteShapes({ ...rest, width: 0 }, 0, 'heart'); assert.equal(dark.lines.length + dark.fills.length, 0, 'dark before the wake');
 });
 
-import { mouthShape, FACE_CHOICES } from '../app/web/kin/jp01.js';
+import { mouthShape, FACE_CHOICES } from '../ui/studio/kin/jp01.js';
 test('Mochi eyes + mouth lip syncs with the five vowel shapes', () => {
   assert.equal(mouthShape({}, 0).open, 0, 'closed (the resting smile) when quiet');
   assert.equal(mouthShape({ aa: 1 }).open, 1);
@@ -93,7 +93,7 @@ test('Mochi eyes + mouth lip syncs with the five vowel shapes', () => {
   for (const [style] of FACE_CHOICES) assert.ok(style === '' || FACES[style], `picker face ${style} exists`);
 });
 
-import { waveLine } from '../app/web/kin/jp01.js';
+import { waveLine } from '../ui/studio/kin/jp01.js';
 test('the waveform mouth is nearly flat when quiet and ripples when talking', () => {
   const peak = pts => Math.max(...pts.map(([, y]) => Math.abs(y)));
   assert.ok(peak(waveLine({}, 0, 1)) < .05);
@@ -102,7 +102,7 @@ test('the waveform mouth is nearly flat when quiet and ripples when talking', ()
 });
 
 // The look made for the real panel: the same face drawn straight onto 64 x 64 LEDs, not the big screen shrunk.
-import { GRID } from '../app/web/kin/jp01.js';
+import { GRID } from '../ui/studio/kin/jp01.js';
 const lit = P => { const out = []; for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) { const i = (y * GRID + x) * 4, v = Math.max(P.data[i], P.data[i + 1], P.data[i + 2]); if (v > 40) out.push([x, y, v]); } return out; };
 const middle = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
 const wave64 = (mood, v = {}, t = 1, more = {}) => FACES.mochi_wave.native({ ...faceTarget({ faceMood: FACE_MOODS.indexOf(mood) / (FACE_MOODS.length - 1) }, t), ...more }, 0, { t, v, layout: { scale: 1.55, spread: .8 } });   // laid out as the JP01 stage lays it out

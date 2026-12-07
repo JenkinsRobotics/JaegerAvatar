@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 # In an exported bundle the face program sits beside this file; in the repository it is the page's own copy.
-SCRIPT = next((p for p in (HERE / 'panel/kin/panel-run.mjs', HERE.parents[1] / 'app/web/kin/panel-run.mjs') if p.exists()), None)
+SCRIPT = next((p for p in (HERE / 'panel/kin/panel-run.mjs', HERE.parents[1] / 'ui/studio/kin/panel-run.mjs') if p.exists()), None)
 
 
 class Panel:

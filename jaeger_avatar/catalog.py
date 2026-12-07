@@ -78,6 +78,8 @@ def catalog(root=ROOT):
                 entry.update(supported=True, status='Live rig')
                 if adapter == 'pillbot':
                     entry.update(supported=False, status='Live in Packs space / Jaeger Agent')
+            if p.get('kind') == 'procedural' and adapter == 'math' and p.get('controls'):
+                entry.update(supported=False, status='Live in Packs space / Jaeger Agent')
             reps.append(entry)
         profiles = []
         for key, profile in pack['profiles'].items():

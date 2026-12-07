@@ -20,6 +20,7 @@ from jaeger_avatar.character import manner, profile as profile_words
 from jaeger_avatar.packs import local_path, PackError
 from jaeger_avatar.embedded.control import ControlError
 from jaeger_avatar.embedded.link import ControlLink, link_transport
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend/voice"))   # the voice engine and lip-sync analysis live in the backend now
 from kin_lipsync import analyze as analyze_kin
 
 from agent_bridge import agent_host
@@ -384,7 +385,7 @@ relay = Relay()
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT / "web"), **kwargs)
+        super().__init__(*args, directory=str(ROOT.parent / "ui" / "studio"), **kwargs)
 
     def log_message(self, *args):
         pass

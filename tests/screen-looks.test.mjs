@@ -6,8 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { faceTarget, FACE_MOODS, REACTIONS } from '../app/web/kin/eyes.js';
-import { RENDERER, fromPack, styledFace } from '../app/web/kin/styles.js';
+import { faceTarget, FACE_MOODS, REACTIONS } from '../ui/studio/kin/eyes.js';
+import { RENDERER, fromPack, styledFace } from '../ui/studio/kin/styles.js';
 
 const PACKS = new URL('../avatars/', import.meta.url);
 const DISPLAYS = { square: [1024, 1024, { scale: 1.55, spread: .8 }], wide: [1024, 640, {}] };

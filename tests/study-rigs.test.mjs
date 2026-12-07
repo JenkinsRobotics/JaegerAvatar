@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {StudyCharacter,STUDIES} from '../app/web/render-studies.js';
-import {Rig,EMOTIONS} from '../app/web/rig.js';
+import {StudyCharacter,STUDIES} from '../ui/studio/render-studies.js';
+import {Rig,EMOTIONS} from '../ui/studio/rig.js';
 function recorder(){const calls=[];return {calls,ctx:new Proxy({}, {get(o,k){return (...args)=>{for(const v of args)if(typeof v==='number')assert.ok(Number.isFinite(v),k);calls.push([k,...args]);};},set(o,k,v){calls.push([k,v]);return true;}})};}
 test('all sixteen studies render distinct geometry, and respond to speech',()=>{
  const signatures=new Set();

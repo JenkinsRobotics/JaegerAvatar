@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleScene,DURATION,drawScene} from '../app/web/performances/mochi-scene-one.js';
+import {sampleScene,DURATION,drawScene} from '../ui/studio/performances/mochi-scene-one.js';
 test('scene returns to neutral and keeps authored expressions distinct',()=>{
  const neutral=sampleScene(0);
  assert.deepEqual(sampleScene(DURATION),neutral);
