@@ -1,6 +1,6 @@
 // Live Jaeger mascot, reconstructed from the preserved JaegerAI head references.
 // One face painter drives the vector head, geometric 3D head and screen output.
-import * as THREE from 'three';
+import * as THREE from 'three/webgpu';
 import {drawVectorClip,validateVectorClip} from './render-vector-clip.js';
 
 export const accentColor = (value, fallback='#ffffff') => /^#[0-9a-f]{6}$/i.test(value ?? '') ? value.toLowerCase() : fallback;
@@ -93,7 +93,7 @@ export class JaegerHead {
         this.performances=validateVectorClip(await response.json());this.poses.push(...Object.keys(this.performances.clips));
       }
       if(this.disposed)return;
-      if(this.mode==='3d')this.make3D();else this.ctx=canvas.getContext('2d');
+      if(this.mode==='3d')await this.make3D();else this.ctx=canvas.getContext('2d');
     });
   }
   setAccent(value){this.accent=accentColor(value,this.rig?.palette.accent);this.accentMaterial?.color.set(this.accent);}
@@ -129,10 +129,10 @@ export class JaegerHead {
   }
   seekPerformance(name,time_s){this.pose(name);if(this.performance)this.performanceTime_s=clamp(time_s,0,this.performances.clips[name].duration_s);}
   suspend(){this.stop();}
-  make3D(){
+  async make3D(){
     const {shell:SHELL,horn:HORN,screen:SCREEN,crest:CREST,ear:EAR}=this.rig.paths,faceBounds=this.rig.faceBounds;
-    this.gl=true;
-    this.renderer=new THREE.WebGLRenderer({canvas:this.c,alpha:true,antialias:true,preserveDrawingBuffer:true});
+    // ponytail: WebGPU, falling back to WebGL2 by itself where the browser lacks it.
+    this.renderer=new THREE.WebGPURenderer({canvas:this.c,alpha:true,antialias:true});await this.renderer.init();if(this.disposed)return;
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,2));this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(34,1,.1,30);this.camera.position.set(0,0,5.2);
     this.scene.add(new THREE.HemisphereLight(0xffffff,0x73839d,2));
@@ -155,9 +155,10 @@ export class JaegerHead {
     const uv=[];for(let i=0;i<positions.count;i++){const x=positions.getX(i)*100+128,y=134-positions.getY(i)*100;uv.push((x-faceBounds.x)/faceBounds.w,1-(y-faceBounds.y)/faceBounds.h);}
     geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     const screen=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:this.texture,toneMapped:false,side:THREE.DoubleSide}));screen.position.z=.355;this.head.add(screen);
+    this.gl=true;
   }
   draw(rig,w,h,dt=0){
-    if(!this.rig||this.disposed)return;
+    if(!this.rig||this.disposed||this.mode==='3d'&&!this.gl)return;
     const {shell:SHELL,horn:HORN,screen:SCREEN,crest:CREST,ear:EAR}=this.rig.paths,faceBounds=this.rig.faceBounds;
     // Match the display, up to 2K: the vector face stays sharp in HD and
     // the same painter supplies 3D texture and face-only output.

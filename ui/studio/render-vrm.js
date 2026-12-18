@@ -1,7 +1,9 @@
 // An artist-made model (VRM, or a humanoid glTF/GLB) on the same rig, timing, flattening and cel look as the code-built characters.
 // Every primitive gets one toon material that keeps the artist's textures and MToon colours. The look comes from: a head flattened
 // along the camera axis, sphere normals on the face, hard two-tone light, a hard hair shadow, and an ink pass over a G-buffer.
-import * as THREE from 'three';
+import * as THREE from 'three/webgpu';
+import { Fn, If, Discard, attribute, varying, texture, uniform, uv, float, vec2, vec3, vec4, mix, step, smoothstep, select, normalize, length, abs, max, pow, dot,
+  faceDirection, positionLocal, positionView, positionWorld, normalView, cameraProjectionMatrix, morphReference, skinning, mrt, screenUV } from 'three/tsl';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMHumanoid, VRMUtils } from '@pixiv/three-vrm';
 import { drawFx } from './rig.js';
@@ -18,117 +20,89 @@ const part = (q, f) => new THREE.Quaternion().slerp(q, f);
 const orth = (x, y) => y.clone().addScaledVector(x, -y.dot(x)).normalize();
 const frame = (x, y) => { const z = V().crossVectors(x, y); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
 
-const VERT = `
-#include <common>
-#include <morphtarget_pars_vertex>
-#include <skinning_pars_vertex>
-attribute float aHead;
-uniform vec3 uHeadV, uMouth, uIrisP, uIrisN; uniform vec2 uBrow; uniform float uFlat, uFace, uKind, uFlipS, uMouthX, uMouthR, uIrisS;
-varying vec2 vUv; varying vec3 vN, vWorld; varying float vZ;
-void main(){
-  vUv = uv;
-  #include <morphinstance_vertex>
-  #include <beginnormal_vertex>
-  #include <morphnormal_vertex>
-  #include <skinbase_vertex>
-  #include <skinnormal_vertex>
-  #include <defaultnormal_vertex>
-  #include <begin_vertex>
-  #include <morphtarget_vertex>
-  // What these models have no morph for, drawn the way a 2D animator would: one brow at a time, a mouth that slides into a smirk, pupils that shrink in shock.
-  if (uKind == 1.) transformed.y += transformed.x * uFlipS < 0. ? uBrow.x : uBrow.y;
-  if (uKind == 2.) { vec3 c = transformed.x > 0. ? uIrisP : uIrisN; transformed.xy = c.xy + (transformed.xy - c.xy) * uIrisS; }
-  if (uFace > .5 && uMouthR > 0. && abs(transformed.z - uMouth.z) < uMouthR) {
-    float m = 1. - smoothstep(.45, 1., length(transformed.xy - uMouth.xy) / uMouthR);
-    transformed.x += uMouthX * uMouthR * .28 * uFlipS * m;
-    transformed.y += uMouthX * (transformed.x - uMouth.x) * uFlipS * .3 * m;
+// The toon look in TSL, so it runs on WebGPU (and on WebGL2 where WebGPU is missing). It is the GLSL it replaced, line for line.
+// Morphs, then what these models have no morph for, drawn the way a 2D animator would (one brow at a time, a mouth that slides
+// into a smirk, pupils that shrink in shock), in bind space as before, and only then skinning.
+class ToonMaterial extends THREE.NodeMaterial {
+  setupPosition(builder) {
+    const { object, geometry } = builder;
+    if (geometry.morphAttributes.position || geometry.morphAttributes.normal || geometry.morphAttributes.color) morphReference(object);
+    positionLocal.assign(this.tweakNode);
+    if (object.isSkinnedMesh === true) skinning(object);
+    return positionLocal;
   }
-  #include <skinning_vertex>
-  vec4 mv = modelViewMatrix * vec4(transformed, 1.);
-  vWorld = (modelMatrix * vec4(transformed, 1.)).xyz;
-  vN = normalize(mix(normalize(transformedNormal), normalize(mv.xyz - uHeadV), uFace * aHead));
-  mv.z = mix(mv.z, uHeadV.z + (mv.z - uHeadV.z) * uFlat, aHead);   // the flatten: depth squeezes toward the head's centre, x and y stay
-  vZ = uHeadV.z - mv.z;
-  gl_Position = projectionMatrix * mv;
-}`;
+  setupModelViewProjection() { return cameraProjectionMatrix.mul(this.flatViewNode); }
+}
 
-const FRAG = `
-precision highp float;
-layout(location=0) out vec4 outC;
-layout(location=1) out vec4 outG;
-uniform sampler2D map, shadeMap, emMap, uShadow;
-uniform vec3 uColor, uShadeC, uEm, uL, uCenter, uRim;
-uniform mat3 uHeadR;
-uniform mat4 uLightVP;
-uniform float uAlpha, uCut, uShift, uId, uRecv, uBlend, uFace, uCheek, uBlush, uR;
-varying vec2 vUv; varying vec3 vN, vWorld; varying float vZ;
-void main(){
-  vec4 t = texture(map, vUv) * vec4(uColor, uAlpha);
-  if (t.a < uCut) discard;
-  vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.);
-  float lit = step(0., dot(n, uL) + uShift);
-  if (uRecv > .5 && lit > .5) {
-    vec4 p = uLightVP * vec4(vWorld, 1.);
-    vec3 s = p.xyz * .5 + .5;
-    if (texture(uShadow, s.xy).r < s.z - .0025 && s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) lit = 0.;
-  }
-  vec3 col = mix(texture(shadeMap, vUv).rgb * uShadeC, t.rgb, lit) + texture(emMap, vUv).rgb * uEm;
-  if (uCheek > .5 && uBlush > 0.) {
-    vec3 h = (vWorld - uCenter) * uHeadR / uR;
-    float c = smoothstep(.34, .2, length(vec2(abs(h.x) - .5, (h.y + .38) * 1.7))) * step(0., h.z);
-    col = mix(col, col * vec3(1., .62, .62), c * uBlush * .8);
-  }
-  if (uFace < .5) col += uRim * step(.74, 1. - abs(n.z)) * step(0., dot(n.xy, vec2(.8, .3)));    // a hard back light keeps her off the background
-  outC = vec4(pow(max(col, vec3(0.)), vec3(1. / 2.2)), t.a);
-  outG = vec4(uId, n.xy, uBlend > .5 ? 0. : vZ);   // blended decals write alpha 0, which leaves the G-buffer as it was
-  if (uBlend > .5) outG.a = 0.;
-}`;
+function toonNodes(U, k) {
+  const tweak = Fn(() => {
+    const p = positionLocal.toVar();
+    if (k.kind === 1) p.y.addAssign(select(p.x.mul(U.uFlipS).lessThan(0), U.uBrow.x, U.uBrow.y));
+    if (k.kind === 2) { const c = select(p.x.greaterThan(0), U.uIrisP, U.uIrisN).toVar(); p.xy.assign(c.xy.add(p.xy.sub(c.xy).mul(U.uIrisS))); }
+    if (k.face) If(U.uMouthR.greaterThan(0).and(abs(p.z.sub(U.uMouth.z)).lessThan(U.uMouthR)), () => {
+      const m = float(1).sub(smoothstep(0.45, 1, length(p.xy.sub(U.uMouth.xy)).div(U.uMouthR))).toVar();
+      p.x.addAssign(U.uMouthX.mul(U.uMouthR).mul(0.28).mul(U.uFlipS).mul(m));
+      p.y.addAssign(U.uMouthX.mul(p.x.sub(U.uMouth.x)).mul(U.uFlipS).mul(0.3).mul(m));
+    });
+    return p;
+  })();
+  const aHead = attribute('aHead', 'float'), mv = positionView, hv = U.uHeadV;
+  const flatZ = mix(mv.z, hv.z.add(mv.z.sub(hv.z).mul(U.uFlat)), aHead);   // the flatten: depth squeezes toward the head's centre, x and y stay
+  const vN = varying(mix(normalize(normalView), normalize(mv.sub(hv)), aHead.mul(k.face ? 1 : 0))), vZ = varying(hv.z.sub(flatZ)), vWorld = positionWorld;
+  const color = Fn(() => {
+    const t = texture(k.map, uv()).mul(vec4(k.color, k.alpha)).toVar();
+    If(t.a.lessThan(k.cut), () => { Discard(); });
+    const n = normalize(vN).mul(faceDirection).toVar(), lit = step(0, dot(n, U.uL).add(k.shift)).toVar();
+    if (k.recv) {   // sampled unconditionally: WGSL only samples in uniform control flow
+      const p = U.uLightVP.mul(vec4(vWorld, 1)), s = vec3(p.x.mul(0.5).add(0.5), p.y.mul(-0.5).add(0.5), p.z).toVar();
+      const inside = step(0, s.x).mul(step(s.x, 1)).mul(step(0, s.y)).mul(step(s.y, 1));
+      lit.mulAssign(float(1).sub(inside.mul(step(float(texture(k.shadow, s.xy)), s.z.sub(0.0025)))));
+    }
+    const col = mix(texture(k.shadeMap, uv()).rgb.mul(k.shadeC), t.rgb, lit).add(texture(k.emMap, uv()).rgb.mul(k.em)).toVar();
+    if (k.cheek) {
+      const h = vWorld.sub(U.uCenter).mul(U.uHeadR).div(U.uR);
+      const c = float(1).sub(smoothstep(0.2, 0.34, length(vec2(abs(h.x).sub(0.5), h.y.add(0.38).mul(1.7))))).mul(step(0, h.z));
+      col.assign(mix(col, col.mul(vec3(1, 0.62, 0.62)), c.mul(U.uBlush).mul(0.8)));
+    }
+    if (!k.face) col.addAssign(U.uRim.mul(step(0.74, float(1).sub(abs(n.z)))).mul(step(0, dot(n.xy, vec2(0.8, 0.3)))));   // a hard back light keeps her off the background
+    return vec4(pow(max(col, vec3(0)), vec3(1 / 2.2)), t.a);
+  })();
+  // The output must be the mrt node itself for the shader to declare both targets. Blended decals write alpha 0 to the
+  // G-buffer, which leaves it as it was.
+  const frag = mrt({ color, gbuf: vec4(k.id, normalize(vN).mul(faceDirection).xy, k.blend ? 0 : vZ) });
+  const flatView = vec4(mv.x, mv.y, flatZ, 1);
+  return { tweak, flatView, frag };
+}
 
-const INK = `
-precision highp float;
-uniform sampler2D color, gbuf; uniform vec2 res; uniform float lineW, uK;
-out vec4 frag;
-float far_(vec4 g){ return g.x < .5 ? 1e4 : g.a; }
-void main(){
-  vec2 uv = gl_FragCoord.xy / res, e = lineW / res;
-  vec4 c = texture(color, uv), g = texture(gbuf, uv);
-  float edge = 0., nearest = far_(g), alphaNear = c.a; vec3 src = c.rgb;
-  bool bg = g.x < .5, hair = g.x >= 1000., face = abs(g.x - 1.) < .5;
-  for (int i = 0; i < 16; i++) {
-    float a = float(i) * .7854;
-    vec2 off = vec2(cos(a), sin(a)) * e * (i < 8 ? 1. : 1.5);
-    vec4 o = texture(gbuf, uv + off);
-    bool obg = o.x < .5;
-    if (i >= 8 && !(bg || obg)) continue;      // the wider ring only counts for the outer silhouette
-    float dep = abs(o.a - g.a), dn = length(o.yz - g.yz), thisE = 0.;
-    bool other = abs(o.x - g.x) > .5, bothHair = hair && o.x >= 1000., bothFace = face && abs(o.x - 1.) < .5;
-    if (bg || obg) thisE = bg && obg ? 0. : 1.;
-    else if (bothHair) thisE = other && dep > .03 * uK ? .55 : 0.;
-    else if (bothFace) thisE = dep > .35 * uK ? 1. : 0.;
-    else if (other) thisE = 1.;
-    else if (dep > .09 * uK) thisE = 1.;
-    else if (dn > .7 && !hair) thisE = .7;
-    edge = max(edge, thisE);
-    float d = far_(o);
-    if (d < nearest) { nearest = d; vec4 oc = texture(color, uv + off); src = oc.rgb; alphaNear = oc.a; }
-  }
-  vec3 ink = src * src * .22 + vec3(.012, .008, .02);   // coloured ink, not a black marker
-  float al = max(c.a, edge * alphaNear);
-  frag = vec4(mix(c.rgb, ink, edge) * al, al);
-}`;
-
-const DEPTH_V = `
-#include <common>
-#include <morphtarget_pars_vertex>
-#include <skinning_pars_vertex>
-void main(){
-  #include <morphinstance_vertex>
-  #include <skinbase_vertex>
-  #include <begin_vertex>
-  #include <morphtarget_vertex>
-  #include <skinning_vertex>
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.);
-}`;
+// Ink: lines from part-id, depth and normal edges in the G-buffer, coloured from the nearest side.
+function inkNode(colorTex, gTex, I) {
+  return Fn(() => {
+    const at = screenUV, e = I.lineW.div(I.res), c = texture(colorTex, at), g = texture(gTex, at);
+    const far_ = x => select(x.x.lessThan(0.5), float(1e4), x.w);
+    const edge = float(0).toVar(), nearest = far_(g).toVar(), alphaNear = c.a.toVar(), src = c.rgb.toVar();
+    const bg = g.x.lessThan(0.5), hair = g.x.greaterThanEqual(1000), face = abs(g.x.sub(1)).lessThan(0.5);
+    for (let i = 0; i < 16; i++) {   // unrolled; every sample taken, the GLSL's `continue` becomes a mask
+      const a = i * 0.7854, off = vec2(Math.cos(a), Math.sin(a)).mul(e).mul(i < 8 ? 1 : 1.5);
+      const o = texture(gTex, at.add(off)), oc = texture(colorTex, at.add(off)), obg = o.x.lessThan(0.5);
+      const dep = abs(o.w.sub(g.w)), dn = length(o.yz.sub(g.yz)), other = abs(o.x.sub(g.x)).greaterThan(0.5);
+      const bothHair = hair.and(o.x.greaterThanEqual(1000)), bothFace = face.and(abs(o.x.sub(1)).lessThan(0.5)), rim = bg.or(obg);
+      let thisE = select(rim, select(bg.and(obg), float(0), float(1)),
+        select(bothHair, select(other.and(dep.greaterThan(I.uK.mul(0.03))), float(0.55), float(0)),
+          select(bothFace, select(dep.greaterThan(I.uK.mul(0.35)), float(1), float(0)),
+            select(other, float(1),
+              select(dep.greaterThan(I.uK.mul(0.09)), float(1),
+                select(dn.greaterThan(0.7).and(hair.not()), float(0.7), float(0)))))));
+      const counts = i < 8 ? null : rim;   // the wider ring only counts for the outer silhouette
+      if (counts) thisE = select(counts, thisE, float(0));
+      edge.assign(max(edge, thisE));
+      const d = far_(o), closer = counts ? d.lessThan(nearest).and(counts) : d.lessThan(nearest);
+      If(closer, () => { nearest.assign(d); src.assign(oc.rgb); alphaNear.assign(oc.a); });
+    }
+    const ink = src.mul(src).mul(0.22).add(vec3(0.012, 0.008, 0.02));   // coloured ink, not a black marker
+    const al = max(c.a, edge.mul(alphaNear));
+    return vec4(mix(c.rgb, ink, edge).mul(al), al);
+  })();
+}
 
 const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
 const FINGERS = ['Index', 'Middle', 'Ring', 'Little'], Y_AXIS = new THREE.Vector3(0, 1, 0);
@@ -143,38 +117,35 @@ export class VrmChar {
     this.room.className = 'bgl';
     canvas.parentNode.insertBefore(this.room, canvas);
     this.mood = new Mood(canvas);
-    const r = this.r = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-    this.gl = r.getContext();
-    r.setClearColor(0, 0); r.autoClear = true;
+    // WebGPU, falling back to WebGL2 by itself. The shaders gamma-encode for themselves, so the canvas gets no colour conversion.
+    const r = this.r = new THREE.WebGPURenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
+    this.gl = true;   // the page's sign that this face sizes its own canvas
+    r.setClearColor(0, 0); r.autoClear = true; r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.scene = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
     this.U = {
-      uHeadV: { value: V() }, uFlat: { value: FLAT }, uL: { value: LIGHT }, uCenter: { value: V() }, uHeadR: { value: new THREE.Matrix3() },
-      uLightVP: { value: new THREE.Matrix4() }, uBlush: { value: 0 }, uR: { value: 0.12 },
-      uBrow: { value: new THREE.Vector2() }, uMouth: { value: V() }, uMouthX: { value: 0 }, uMouthR: { value: 0 }, uIrisP: { value: V() }, uIrisN: { value: V() }, uIrisS: { value: 1 }, uFlipS: { value: 1 }, uRim: { value: new THREE.Color(0, 0, 0) },
+      uHeadV: uniform(V()), uFlat: uniform(FLAT), uL: uniform(LIGHT), uCenter: uniform(V()), uHeadR: uniform(new THREE.Matrix3()),
+      uLightVP: uniform(new THREE.Matrix4()), uBlush: uniform(0), uR: uniform(0.12),
+      uBrow: uniform(new THREE.Vector2()), uMouth: uniform(V()), uMouthX: uniform(0), uMouthR: uniform(0), uIrisP: uniform(V()), uIrisN: uniform(V()), uIrisS: uniform(1), uFlipS: uniform(1), uRim: uniform(new THREE.Color(0, 0, 0)),
     };
-    this.gbuf = new THREE.WebGLRenderTarget(4, 4, { count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
+    this.gbuf = new THREE.RenderTarget(4, 4, { count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
     this.gbuf.textures[1].type = THREE.HalfFloatType;
-    this.shadow = new THREE.WebGLRenderTarget(1536, 1536, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(1536, 1536), generateMipmaps: false });
-    this.U.uShadow = { value: this.shadow.depthTexture };
+    this.gbuf.textures[0].name = 'color'; this.gbuf.textures[1].name = 'gbuf';   // the toon material's mrt() writes these by name
+    this.shadow = new THREE.RenderTarget(1536, 1536, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(1536, 1536), generateMipmaps: false });
     this.lightCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
     this.lightCam.layers.set(1);
-    this.depthMat = new THREE.ShaderMaterial({ vertexShader: DEPTH_V, fragmentShader: 'void main(){}', side: THREE.DoubleSide, colorWrite: false });
-    this.ink = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3, vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: INK,
-      uniforms: { color: { value: this.gbuf.textures[0] }, gbuf: { value: this.gbuf.textures[1] }, res: { value: new THREE.Vector2() }, lineW: { value: 1 }, uK: { value: 0.2 } },
-      depthTest: false, depthWrite: false, blending: THREE.NoBlending,
-    });
-    this.inkScene = new THREE.Scene();
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.ink); quad.frustumCulled = false; this.inkScene.add(quad);
-    this.inkCam = new THREE.Camera();
+    this.depthMat = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, colorWrite: false, fog: false });
+    this.inkU = { res: uniform(new THREE.Vector2()), lineW: uniform(1), uK: uniform(0.2) };
+    const ink = new THREE.NodeMaterial(); Object.assign(ink, { depthTest: false, depthWrite: false, blending: THREE.NoBlending, fog: false });
+    ink.fragmentNode = inkNode(this.gbuf.textures[0], this.gbuf.textures[1], this.inkU);
+    this.inkQuad = new THREE.QuadMesh(ink);
     this.loader = new GLTFLoader(); this.loader.register(p => new VRMLoaderPlugin(p));
     this.scale = 1; this.slow = 0;
     this.gest = [[0, 0], [0, 0]]; this.wasTalking = false; this.nextAct = 4 + Math.random() * 6; this.act = null;
     this.wrist = [{ p: null, v: V() }, { p: null, v: V() }];
     this.hand = [{ f: [0, -1, 0], open: 0, fist: 0 }, { f: [0, -1, 0], open: 0, fist: 0 }];
     this.zoom = 1; this.zoomV = 0; this.shake = 0; this.seenEmotion = 'neutral'; this.full = 0; this.turn = 0; this.turnTo = 0; this.fullLock = false;
-    this.loaded = this.load(url);
+    this.loaded = r.init().then(() => this.load(url));
   }
 
   // Resolves with the model's own name, author and licence, as data for the page to show.
@@ -277,11 +248,14 @@ export class VrmChar {
 
     const L = rest.leftUpperArm.distanceTo(rest.leftLowerArm) + rest.leftLowerArm.distanceTo(rest.leftHand);
     const top = box.max.y, low = rest.hips.y + (rest.neck.y - rest.hips.y) * 0.18;
-    this.ink.uniforms.uK.value = L / 2.25;
+    this.inkU.uK.value = L / 2.25;
     const ls = (top - rest.hips.y) * 0.75, lc = V(0, lerp(rest.hips.y, top, 0.6), 0);
     Object.assign(this.lightCam, { left: -ls, right: ls, top: ls, bottom: -ls });
+    this.lightCam.coordinateSystem = this.r.coordinateSystem;
     this.lightCam.position.copy(lc).addScaledVector(LIGHT, 3); this.lightCam.lookAt(lc); this.lightCam.updateProjectionMatrix(); this.lightCam.updateMatrixWorld();
     this.U.uLightVP.value.multiplyMatrices(this.lightCam.projectionMatrix, this.lightCam.matrixWorldInverse);
+    // The shader compares against depth in 0..1, which WebGPU's clip space already is; on the WebGL2 fallback it is -1..1.
+    if (this.r.coordinateSystem === THREE.WebGLCoordinateSystem) this.U.uLightVP.value.premultiply(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.5, 0.5, 0, 0, 0, 1));
     const body = measureBody(hum, meshes, node, L / 2.25);
     const tipBone = pos('leftMiddleDistal') ?? pos('leftMiddleIntermediate');
     return {
@@ -298,17 +272,17 @@ export class VrmChar {
     const em = mat.emissive ? mat.emissive.clone().multiplyScalar(mat.emissiveIntensity ?? 1) : new THREE.Color(0, 0, 0);
     const shadeC = mat.shadeColorFactor ? mat.shadeColorFactor.clone() : unlit ? new THREE.Color(1, 1, 1) : mat.color.clone().multiply(new THREE.Color(0.72, 0.64, 0.74));
     const shadeTex = mat.shadeMultiplyTexture ?? mat.map ?? white;
-    return new THREE.ShaderMaterial({
-      name: mat.name, glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, side: mat.side, transparent: blend, depthWrite: blend ? mat.depthWrite : true,
-      blending: blend ? THREE.NormalBlending : THREE.NoBlending, toneMapped: false,
-      uniforms: {
-        ...this.U, map: { value: mat.map ?? white }, shadeMap: { value: shadeTex }, emMap: { value: mat.emissiveMap ?? white },
-        uColor: { value: mat.color.clone() }, uShadeC: { value: shadeC }, uEm: { value: em }, uAlpha: { value: blend ? mat.opacity : 1 },
-        uCut: { value: blend ? (mat.alphaTest || 0.01) : (mat.alphaTest || (mat.transparent ? 0.5 : 0)) },
-        uKind: { value: /brow/i.test(mat.name) ? 1 : /iris|highlight/i.test(mat.name) ? 2 : 0 },
-        uShift: { value: isFace ? 0.28 : (mat.shadingShiftFactor ?? 0) + 0.08 }, uId: { value: id }, uRecv: { value: isHair ? 0 : 1 }, uBlend: { value: blend ? 1 : 0 }, uFace: { value: isFace ? 1 : 0 }, uCheek: { value: isFace && !/eye|iris|highlight|brow|lash|mouth/i.test(mat.name) ? 1 : 0 },
-      },
-    });
+    const k = {
+      map: mat.map ?? white, shadeMap: shadeTex, emMap: mat.emissiveMap ?? white, shadow: this.shadow.depthTexture,
+      color: uniform(mat.color.clone()), shadeC: uniform(shadeC), em: uniform(em), alpha: blend ? mat.opacity : 1,
+      cut: blend ? (mat.alphaTest || 0.01) : (mat.alphaTest || (mat.transparent ? 0.5 : 0)),
+      kind: /brow/i.test(mat.name) ? 1 : /iris|highlight/i.test(mat.name) ? 2 : 0,
+      shift: isFace ? 0.28 : (mat.shadingShiftFactor ?? 0) + 0.08, id, recv: !isHair, blend, face: isFace, cheek: isFace && !/eye|iris|highlight|brow|lash|mouth/i.test(mat.name),
+    };
+    const out = new ToonMaterial(), n = toonNodes(this.U, k);
+    Object.assign(out, { name: mat.name, side: mat.side, transparent: blend, depthWrite: blend ? mat.depthWrite : true, blending: blend ? THREE.NormalBlending : THREE.NoBlending, fog: false });
+    out.tweakNode = n.tweak; out.flatViewNode = n.flatView; out.fragmentNode = n.frag;
+    return out;
   }
 
   // Moves p (world) out to the body's surface plus `skin`. Returns how far it moved, or null if it was already outside.
@@ -576,8 +550,8 @@ export class VrmChar {
     this.scene.overrideMaterial = null;
     r.setRenderTarget(this.gbuf); r.render(this.scene, cam);
     r.setRenderTarget(null);
-    this.ink.uniforms.res.value.set(w, h); this.ink.uniforms.lineW.value = Math.max(1, Math.min(w, h) / 620);
-    r.render(this.inkScene, this.inkCam);
+    this.inkU.res.value.set(w, h); this.inkU.lineW.value = Math.max(1, Math.min(w, h) / 620);
+    this.inkQuad.render(r);
 
     const oc = this.oc;
     if (this.ov.width !== W || this.ov.height !== H) { this.ov.width = W; this.ov.height = H; }

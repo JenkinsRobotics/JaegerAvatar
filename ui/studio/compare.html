@@ -43,7 +43,7 @@
       <div class="pane"><canvas></canvas><canvas class="ov"></canvas></div><dl class="stats"></dl></article>
   </section>
 </main>
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/webgpu":"./vendor/three/build/three.webgpu.js","three/tsl":"./vendor/three/build/three.tsl.js","three/addons/":"./vendor/three/examples/jsm/","@pixiv/three-vrm":"./vendor/three-vrm.module.min.js","@pixiv/three-vrm/nodes":"./vendor/three-vrm-nodes.module.min.js"}}</script>
 <script type="module" src="compare.js"></script>
 <script>/* Framed inside the Studio shell: no duplicate nav; links back into the app steer the whole window. */
 if(self!==top){document.querySelector('.demo-nav')?.remove();addEventListener('click',e=>{const a=e.target.closest('a');if(a&&/^\/(\?|$)/.test(a.getAttribute('href')||''))a.target='_top';},true);}</script>

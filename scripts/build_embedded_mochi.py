@@ -32,6 +32,8 @@ def _build(output, visual_baseline=None):
             spec=spec.split('?')[0]
             if spec.startswith('.'):target=file.parent/spec
             elif spec=='three':target=WEB/'vendor/three/build/three.module.js'
+            elif spec in('three/webgpu','three/tsl'):target=WEB/f'vendor/three/build/three.{spec[6:]}.js'
+            elif spec=='@pixiv/three-vrm/nodes':target=WEB/'vendor/three-vrm-nodes.module.min.js'
             elif spec.startswith('three/addons/'):target=WEB/'vendor/three/examples/jsm'/spec[len('three/addons/'):]
             elif spec=='@pixiv/three-vrm':target=WEB/'vendor/three-vrm.module.min.js'
             else:raise ValueError('Unknown runtime dependency '+spec)
